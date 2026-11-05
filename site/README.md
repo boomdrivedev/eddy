@@ -36,7 +36,7 @@ runs.
 ## The look and the diagrams
 
 The theme comes from GitHub at a tag:
-`"@agentplot/site-theme": "github:agentplot/site-theme#v0.1.0"` in
+`"@agentplot/site-theme": "github:agentplot/site-theme#v0.1.3"` in
 `package.json`.
 
 | file | what |
