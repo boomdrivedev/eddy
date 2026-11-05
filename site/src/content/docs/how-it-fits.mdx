@@ -1,6 +1,6 @@
 ---
 title: How it fits
-description: eddy beside headwater, millpond, sluice and Flywheel.
+description: eddy beside headwater, millpond, sluice and Boomdrive.
 ---
 
 import Family from '@agentplot/site-theme/Family.astro';
@@ -15,10 +15,10 @@ becomes lands through sluice. eddy is the program for meetings.
 
 | Tool | Does | With eddy |
 |---|---|---|
-| headwater | reports releases and advisories for what a repository declares | eddy's twin for releases: it stands alone the same way, and its Flywheel plugin feeds millpond the same way |
+| headwater | reports releases and advisories for what a repository declares | eddy's twin for releases: it stands alone the same way, and its Boomdrive plugin feeds millpond the same way |
 | millpond | keeps the inbox | runs eddy's parts on a schedule, passes over a key it already holds, banks each transcript on the host, writes each capture, and marks it unread for a reader |
 | sluice | tests a change as merged and lands it | lands the work a meeting's signals become |
-| Flywheel | the umbrella | runs eddy's parts on a Flywheel host unchanged, against the inbox millpond kept |
+| Boomdrive | the umbrella | runs eddy's parts on a Boomdrive host unchanged, against the inbox millpond kept |
 
 ## Alone
 
@@ -28,7 +28,7 @@ meetings. Neither needs millpond.
 
 ## With millpond
 
-eddy's Flywheel plugin holds one part per meeting service. millpond
+eddy's Boomdrive plugin holds one part per meeting service. millpond
 runs a part as a command, hands it a raw directory and its last cursor,
 and lands the capture lines it prints. A part signs in to its service
 itself, once per host. millpond keeps the cursor and the run's status,

@@ -29,7 +29,7 @@ runs.
 |---|---|
 | `index.mdx` | the start page: the hero, why, the four steps, the three ways to run eddy, the services |
 | `how-it-works.mdx` | one part per service, what a meeting becomes, how others add a service |
-| `how-it-fits.mdx` | eddy beside headwater, millpond, sluice and Flywheel |
+| `how-it-fits.mdx` | eddy beside headwater, millpond, sluice and Boomdrive |
 | `design.md` | where the design is written down |
 | `roadmap.md` | steps E1 and E2, and the parts that follow |
 

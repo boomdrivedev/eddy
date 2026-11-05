@@ -30,7 +30,7 @@ lists and a session reads later.
   meeting too short to hold anything.
 - **eddy stands alone.** A Claude Code plugin pulls a transcript into a
   session, and a herdr plugin shows the day's meetings.
-- **Its Flywheel plugin's parts feed millpond**, the inbox, where a
+- **Its Boomdrive plugin's parts feed millpond**, the inbox, where a
   reader session turns a transcript into signals. eddy never reads a
   meeting into signals.
 - **Anyone can add a service.** A plugin counts as a meeting part when
@@ -40,7 +40,7 @@ lists and a session reads later.
 ## The family
 
 eddy is one of agentplot's tools: headwater reports releases, eddy lists
-meetings, millpond keeps the inbox, sluice lands the work, and Flywheel
+meetings, millpond keeps the inbox, sluice lands the work, and Boomdrive
 is the umbrella.
 
 ## Working here
