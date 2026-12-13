@@ -1,6 +1,7 @@
 {
   "name": "eddy-site",
   "private": true,
+  "license": "MIT OR Apache-2.0",
   "type": "module",
   "scripts": {
     "prebuild": "node scripts/diagrams.mjs",

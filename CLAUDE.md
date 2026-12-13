@@ -36,8 +36,8 @@ to run by hand:
 
 | tag | what | who requires it |
 |---|---|---|
-| `check-static` | the site's format and lint (Biome) and typecheck (astro check); the root's format (treefmt) | main and `bolt/*` |
-| `check-fast` | all of `check-static`; the site's prose (Vale); the root's specs and open changes, each validated as it would archive | no gate |
+| `check-static` | the site's format and lint (Biome) and typecheck (astro check); the root's format (treefmt) and licenses (`check-licenses.sh`) | main and `bolt/*` |
+| `check-fast` | all of `check-static`; the site's prose (Vale); the root's specs and open changes, each validated as it would archive, and the license check's cases | no gate |
 
 The projects are `site` and `root`. The site's packages are installed
 with no network, from bun's cache as the devenv shell fetched it
@@ -49,6 +49,17 @@ task under sluice's bound on this host.
 
 flume launches eddy's work (`.config/flume.toml`): plain git worktrees,
 OpenSpec changes, landed through sluice.
+
+## License
+
+eddy is MIT OR Apache-2.0, under MadSwan LLC's copyright line, and each
+commit of a contribution carries a DCO sign-off (CONTRIBUTING.md). Each
+`package.json` states `"license": "MIT OR Apache-2.0"`. eddy's build
+resolves no dependency, so `root:licenses` fails each manifest or
+lockfile of Cargo or of npm's family outside `site/`: the change that
+brings eddy's first crate or package brings the read of its licenses,
+against the family's list, in place of that refusal. The site's packages
+build its pages, and no binary holds them.
 
 ## Commits
 
