@@ -33,6 +33,23 @@
         "type": "github"
       }
     },
+    "flume": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797141480,
+        "narHash": "sha256-IHgeDo5xTOHzex9GAwNYARoxaHHk4U18Wu6ouz+mR/c=",
+        "owner": "boomdrivedev",
+        "repo": "flume",
+        "rev": "7ab474c5f3d672c582a0ed6798ff0b268f4e5e70",
+        "type": "github"
+      },
+      "original": {
+        "owner": "boomdrivedev",
+        "ref": "v0.54.0",
+        "repo": "flume",
+        "type": "github"
+      }
+    },
     "git-hooks": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -93,6 +110,7 @@
     "root": {
       "inputs": {
         "devenv": "devenv",
+        "flume": "flume",
         "git-hooks": "git-hooks",
         "nixpkgs": "nixpkgs",
         "treefmt-nix": "treefmt-nix"

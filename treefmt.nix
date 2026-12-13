@@ -17,6 +17,15 @@ _: {
   settings.formatter.nixfmt.pipeline = "nix";
   settings.formatter.nixfmt.priority = 2;
 
+  # shellcheck lints the shell scripts, then shfmt lays them out.
+  programs.shellcheck.enable = true;
+  programs.shfmt.enable = true;
+  programs.shfmt.indent_size = 2;
+  settings.formatter.shellcheck.pipeline = "shell";
+  settings.formatter.shellcheck.priority = 1;
+  settings.formatter.shfmt.pipeline = "shell";
+  settings.formatter.shfmt.priority = 2;
+
   programs.taplo.enable = true;
   programs.yamlfmt.enable = true;
   programs.yamlfmt.settings.formatter = {

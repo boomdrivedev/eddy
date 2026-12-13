@@ -17,18 +17,38 @@ The rules (`docs/architecture/`), the decisions (`docs/adr/`) and the
 code follow the statement. Until then this repository holds the site
 (`site/`) and the diagrams it draws (`docs/diagrams/`).
 
+## Specs
+
+`openspec/specs/` changes only through an OpenSpec change: a proposal,
+a delta spec, and tasks, validated with `openspec validate --strict`
+and archived with `openspec archive`, so the spec reconciles. This
+holds for a fix or a chore too. Never edit a spec file directly.
+
 ## Checks
 
-moon runs them, in one layer so far:
+Every tool runs through the shell, one command at a time:
+`devenv shell -- <command>`. moon runs the checks, tagged by layer
+(`.moon/workspace.yml`). `.config/sluice.toml` requires `#check-static`
+alone of main and every `bolt/*`, for the projects a candidate affects,
+in a sandbox that reaches nothing past the host: no test runs in a gate
+(the user, 2026-12-03). The layer `check-fast` is for agents and people
+to run by hand:
 
-- `check-fast`: the site's prose, by Vale (`moon run site:prose`, or
-  `devenv shell -- prose`). Seconds.
+| tag | what | who requires it |
+|---|---|---|
+| `check-static` | the site's format and lint (Biome) and typecheck (astro check); the root's format (treefmt) | main and `bolt/*` |
+| `check-fast` | all of `check-static`; the site's prose (Vale); the root's specs and open changes, each validated as it would archive | no gate |
 
-The site's build (`moon run site:build`) is the Pages workflow's and
-gates nothing.
+The projects are `site` and `root`. The site's packages are installed
+with no network, from bun's cache as the devenv shell fetched it
+(`site/scripts/install.sh`), so `site:install` runs in the gate. The
+site's build (`moon run site:build`) is the Pages workflow's and gates
+nothing. `devenv shell -- moon run :#check-static` runs what the gate
+requires, and `sluice exec main -- moon run <project>:<task>` runs a
+task under sluice's bound on this host.
 
-Run every tool through the shell, one command at a time:
-`devenv shell -- <command>`.
+flume launches eddy's work (`.config/flume.toml`): plain git worktrees,
+OpenSpec changes, landed through sluice.
 
 ## Commits
 

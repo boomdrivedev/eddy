@@ -2,6 +2,7 @@
   pkgs,
   lib,
   config,
+  inputs,
   ...
 }:
 
@@ -106,22 +107,64 @@ let
     installPhase = "install -Dm755 vale $out/bin/vale";
   };
 
+  # OpenSpec, which root:specs and root:changes validate with: the release
+  # the family's kits pin, built as nixpkgs builds its older one. Bump the
+  # version, then each hash from the mismatch the build reports.
+  openspecVersion = "1.14.3";
+  openspec = pkgs.openspec.overrideAttrs (
+    finalAttrs: _: {
+      version = openspecVersion;
+      src = pkgs.fetchFromGitHub {
+        owner = "Fission-AI";
+        repo = "OpenSpec";
+        tag = "v${finalAttrs.version}";
+        hash = "sha256-tdTX0nkDe/aNZgLckh6/B6BtoSb40w0Y5qzg+d1LjHU=";
+      };
+      pnpmDeps = pkgs.fetchPnpmDeps {
+        inherit (finalAttrs) pname version src;
+        pnpm = pkgs.pnpm_10;
+        fetcherVersion = 3;
+        hash = "sha256-fKm4sBdTDeQfIiE0k301jtRbiuJrBE7YIEBu8RZxuXI=";
+      };
+    }
+  );
+
+  # The site's packages as site/bun.lock locks them, fetched by this shell
+  # outside the gate's sandbox into bun's cache, from which site:install
+  # installs with no network (site/scripts/install.sh). flume's function at
+  # the release devenv.yaml's input `flume` names, which owns how a site's
+  # packages reach a sandboxed gate; a release that changes its arguments
+  # fails this shell's evaluation in the change that moves it.
+  sitePackages = import "${inputs.flume}/site/packages.nix" {
+    inherit pkgs lib;
+    lock = ./site/bun.lock;
+    manifest = ./site/package.json;
+  };
+
 in
 {
   # The system tools are this file's, pinned by devenv.lock; the application
   # tools (moon) are .prototools', installed by the eddy:proto:install task
-  # on entering the shell and activated by enterShell.
+  # on entering the shell and activated by enterShell. OpenSpec is the
+  # release pinned above, never the host's.
   packages = [
     pkgs.git
     pkgs.jq
     pkgs.python3
     proto
+    openspec
     vale
-    # The site (site/): bun builds it, and Playwright with the one browser
-    # it drives, from Nix, screenshots its pages (site/scripts/shots.mjs).
+    # The site (site/): bun builds it, Biome formats and lints its sources
+    # (/biome.json), and Playwright with the one browser it drives, from
+    # Nix, screenshots its pages (site/scripts/shots.mjs).
     pkgs.bun
+    pkgs.biome
     pkgs.playwright-test
   ];
+
+  # The site's packages, given to site:install by their store path
+  # (site/scripts/install.sh).
+  env.EDDY_SITE_PACKAGES = "${sitePackages}";
 
   env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers-chromium}";
 

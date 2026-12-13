@@ -1,17 +1,54 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# The site. Its prose is checked in the fast layer; its build is the Pages
-# workflow's and is not part of any gate.
+# The site, Astro with Starlight, published by .github/workflows/pages.yml.
+# bun and Biome come from the devenv shell. Each check is one task, in the
+# fast layer: its sources' format and lint by Biome, by the settings in
+# /biome.json, and its types, the .astro components' among them, by astro
+# check, which the gate requires too (check-static); and its prose by
+# Vale. Its build is the Pages workflow's and is part of no layer.
 language: 'typescript'
 layer: 'application'
 
 tasks:
+  format:
+    command: 'biome format .'
+    inputs: ['**/*', '!node_modules/**/*', '!dist/**/*', '!.astro/**/*', '!src/generated/**/*', '/biome.json', '/devenv.nix', '/devenv.lock']
+    tags: [check-fast, check-static]
+  lint:
+    command: 'biome lint .'
+    inputs: ['**/*', '!node_modules/**/*', '!dist/**/*', '!.astro/**/*', '!src/generated/**/*', '/biome.json', '/devenv.nix', '/devenv.lock']
+    tags: [check-fast, check-static]
+  # astro's bin starts `#!/usr/bin/env node`, and the devenv holds no node:
+  # `bun run` would stand in a `node` of bun's own written under /tmp, which
+  # the gate's sandbox does not let it write, so bun runs astro's bin
+  # itself. astro keeps its telemetry setting in the user's home, which a
+  # gate's sandbox may not let it write: with telemetry off it reads nothing
+  # there. typecheck and build both write .astro/, so they share the mutex
+  # astro and never run at once.
+  typecheck:
+    command: 'bun ./node_modules/astro/bin/astro.mjs check'
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    inputs: ['src/**/*', '!src/generated/**/*', 'scripts/**/*', 'astro.config.mjs', 'package.json', 'bun.lock', 'tsconfig.json', '/devenv.nix', '/devenv.lock', '/.prototools']
+    deps: ['~:install']
+    tags: [check-fast, check-static]
+    options: {mutex: 'astro'}
   prose:
     command: 'vale src/content/docs'
     inputs: ['src/content/docs/**/*', '/.vale.ini', '/styles/**/*', '/devenv.nix', '/devenv.lock', '/.prototools']
     tags: [check-fast]
+  # The Pages workflow's, in no layer: no gate runs it. It shares the mutex
+  # astro with typecheck.
   build:
     command: 'bun run build'
     inputs: ['**/*', '/docs/diagrams/diagrams.py', '/devenv.nix', '/devenv.lock', '/.prototools']
     outputs: ['dist']
+    options: {cache: false, mutex: 'astro'}
+  # No layer: it checks nothing, and the tasks that need the packages run
+  # it first. It installs bun.lock's packages with no network, from bun's
+  # cache as the devenv shell fetched it outside the gate's sandbox by
+  # flume's site/packages.nix (scripts/install.sh).
+  install:
+    command: 'sh scripts/install.sh'
+    inputs: ['package.json', 'bun.lock', 'scripts/install.sh', '/devenv.nix', '/devenv.lock']
     options: {cache: false}
