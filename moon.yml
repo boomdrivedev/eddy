@@ -27,6 +27,42 @@ tasks:
       - '/devenv.lock'
     tags: [check-fast, check-static]
     options: {runFromWorkspaceRoot: true}
+  # The license each package.json states, MIT OR Apache-2.0, and each
+  # dependency tree of eddy's build: a manifest or lockfile of Cargo or of
+  # npm's family that git tracks outside site/ fails, since the check
+  # reads none of their licenses, and the site's packages build pages no
+  # binary holds (check-licenses.sh;
+  # a-tools-dependencies-leave-its-license-free). git and jq are the
+  # devenv shell's. Its inputs are each file of those names outside what
+  # git ignores and what a package manager installs.
+  licenses:
+    command: 'sh check-licenses.sh'
+    inputs:
+      - '/check-licenses.sh'
+      - '/**/Cargo.toml'
+      - '/**/Cargo.lock'
+      - '/**/package.json'
+      - '/**/package-lock.json'
+      - '/**/npm-shrinkwrap.json'
+      - '/**/bun.lock'
+      - '/**/bun.lockb'
+      - '/**/pnpm-lock.yaml'
+      - '/**/yarn.lock'
+      - '!/**/node_modules/**'
+      - '!/**/.devenv/**'
+      - '!/**/.moon/cache/**'
+      - '!/result/**'
+      - '/devenv.nix'
+      - '/devenv.lock'
+    tags: [check-fast, check-static]
+    options: {runFromWorkspaceRoot: true}
+  # root:licenses' cases, each in a scratch git repository of its own
+  # (check-licenses-cases.sh).
+  licenses-cases:
+    command: 'sh check-licenses-cases.sh'
+    inputs: ['/check-licenses.sh', '/check-licenses-cases.sh', '/devenv.nix', '/devenv.lock']
+    tags: [check-fast]
+    options: {runFromWorkspaceRoot: true}
   # Every spec under openspec/specs passes openspec validate --strict, which
   # fails a warning as an error, by the openspec devenv.nix pins. It sends
   # no usage statistics and asks for no newer release.
