@@ -1,13 +1,15 @@
 # moon runs eddy's checks: one project for the site, and the root,
 # holding what spans the tree. A branch's policy requires checks by tag
 # (.config/sluice.toml):
-#   check-static  each project's format, lint and typecheck tasks, which
-#                 run no test: the one tag that every branch of every
-#                 boomdrive kit requires (the user, 2026-12-03)
+#   check-static  each project's format, lint and typecheck tasks, and
+#                 the root's licenses, which run no test: the one tag
+#                 that every branch of every boomdrive kit requires (the
+#                 user, 2026-12-03)
 # Each check is tagged with its layer too, which agents and people run by
 # hand and no gate requires:
 #   check-fast    the site's format, lint, type check and prose; the
-#                 root's format, specs and open changes
+#                 root's format, licenses and their cases, specs and open
+#                 changes
 # A project for the code joins when the code does (CLAUDE.md, Checks). A
 # task whose inputs are identical to a run that passed on this host, in
 # any worktree, replays from .moon/cache/outputs (a link into the git
