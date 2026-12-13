@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 1,
+  "branch": "bolt/eddy-is-licensed",
+  "head": "6a80119aeaab6353f64f1060dbba12bc21c08eb4",
+  "from": {
+    "agent": "chore/eddy-is-licensed-mit-or-apache-2-0",
+    "worktree": "chore/eddy-is-licensed-mit-or-apache-2-0",
+    "path": "/Users/chuck/.local/share/flume/places/760754ffbd69/chore--eddy-is-licensed-mit-or-apache-2-0",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-13T20:06:13Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "3601c91339a5f35dba869919731419a90c0d0c88",
+    "on": "ed8662f614e011c71183de824ba7c4cd0b254ec1",
+    "submissions": [
+      1
+    ]
+  },
+  "result": "passed",
+  "landed_as": "e29c6c69dd836a36693b93964c945aa2f6f4b05b",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 23000,
+  "span": "00-f2e4957fd8416bf4dc47798626b810a7-b499137c99e5257e-01"
+}

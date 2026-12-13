@@ -1,0 +1,23 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/eddy-is-licensed",
+  "log": "sluice/log@1",
+  "base": "e29c6c69dd836a36693b93964c945aa2f6f4b05b",
+  "verified": true,
+  "covered_by": {
+    "at": "e29c6c69dd836a36693b93964c945aa2f6f4b05b",
+    "result": "passed",
+    "ran": 0,
+    "replayed": 5
+  },
+  "window": 2,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "e29c6c69dd836a36693b93964c945aa2f6f4b05b",
+  "kept": "2026-12-13T20:06:47Z"
+}

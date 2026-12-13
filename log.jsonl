@@ -1,0 +1,19 @@
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:13Z","event":"submitted","id":1,"head":"6a80119aeaab6353f64f1060dbba12bc21c08eb4"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:14Z","event":"took","by":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:16Z","event":"opened","combination":"3601c91339a5f35dba869919731419a90c0d0c88","run":0}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:16Z","event":"claimed","combination":"3601c91339a5f35dba869919731419a90c0d0c88","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:16Z","event":"testing","combination":"3601c91339a5f35dba869919731419a90c0d0c88","submissions":[1],"place":"sluice/try/bolt/eddy-is-licensed/1"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:30Z","event":"running","combination":"3601c91339a5f35dba869919731419a90c0d0c88","run":0}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:38Z","event":"replayed","combination":"3601c91339a5f35dba869919731419a90c0d0c88","task":"root:format","hash":"9d7b19ec5fbc74a5f0945ef3149880c28ba30fb8e5cba4bf2c19b9861bc71320","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:38Z","event":"replayed","combination":"3601c91339a5f35dba869919731419a90c0d0c88","task":"root:licenses","hash":"5679808f425fa4f6dad14bcc588089e264dec12f3fd71d91a833b30af6a6a265","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:38Z","event":"replayed","combination":"3601c91339a5f35dba869919731419a90c0d0c88","task":"site:format","hash":"a279ac60235ca5c4dc6e4abc973605285508fd9074182db0b001cea5e5095f87","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:38Z","event":"replayed","combination":"3601c91339a5f35dba869919731419a90c0d0c88","task":"site:lint","hash":"6b0c56740bcc9a440d283bdb21098a8315e515afd2c1192290e09d9c43263246","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:38Z","event":"replayed","combination":"3601c91339a5f35dba869919731419a90c0d0c88","task":"site:typecheck","hash":"e87ec58fede76202f275a85300be7f50f667fc44883075377dd70c725ee75943","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:38Z","event":"detail","combination":"3601c91339a5f35dba869919731419a90c0d0c88","detail":{"took_ms":4584,"estimate_ms":4432,"changed":["site/package.json","openspec/changes/archive/2026-12-13-eddy-is-licensed-mit-or-apache-2-0/tasks.md",".moon/workspace.yml","README.md","openspec/specs/dependency-licenses/spec.md","CONTRIBUTING.md","openspec/changes/archive/2026-12-13-eddy-is-licensed-mit-or-apache-2-0/proposal.md","LICENSE-MIT","check-licenses.sh","CLAUDE.md","check-licenses-cases.sh","LICENSE","openspec/changes/archive/2026-12-13-eddy-is-licensed-mit-or-apache-2-0/.openspec.yaml","moon.yml","treefmt.nix","openspec/changes/archive/2026-12-13-eddy-is-licensed-mit-or-apache-2-0/specs/dependency-licenses/spec.md","LICENSE-APACHE"]}}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:38Z","event":"ended","combination":"3601c91339a5f35dba869919731419a90c0d0c88","run":0}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:38Z","event":"result","combination":"3601c91339a5f35dba869919731419a90c0d0c88","result":"passed"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:38Z","event":"landing","ids":[1],"from":"ed8662f614e011c71183de824ba7c4cd0b254ec1","to":"e29c6c69dd836a36693b93964c945aa2f6f4b05b"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:43Z","event":"released","place":"sluice/try/bolt/eddy-is-licensed/1"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:43Z","event":"closed","combination":"3601c91339a5f35dba869919731419a90c0d0c88","run":0}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:46Z","event":"landed","ids":[1],"to":"e29c6c69dd836a36693b93964c945aa2f6f4b05b"}
+{"schema":"sluice/log@1","at":"2026-12-13T20:06:47Z","event":"pending","id":1,"notification":"1:landed","why":"no session recorded"}
