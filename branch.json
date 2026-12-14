@@ -1,0 +1,15 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/eddy-brings-wispr-meetings-into-millpond",
+  "log": "sluice/log@1",
+  "base": null,
+  "verified": false,
+  "window": 0,
+  "next_place": 1,
+  "next_candidate": 1,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "landed": "86b19bb0d282fdd6dbe94cde9baf8f995efcd739"
+}
