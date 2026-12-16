@@ -10,7 +10,7 @@ eddy's site at https://agentplot.github.io/eddy, an
 cd site
 bun install            # the pinned dependencies, from bun.lock
 bun run dev            # http://localhost:4321/eddy/
-bun run build          # dist/, with every internal link checked
+bun run --bun build    # dist/, with every internal link checked
 bun run shots -- <dir> # every page at 1280 and 390, light and dark, from a
                        # running preview (scripts/shots.mjs)
 ```

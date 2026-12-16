@@ -8,7 +8,7 @@ Each check runs as written from the worktree's root. The verify stage runs the b
 
 ## 2. The site's build under bun
 
-- [ ] 2.1 The task `build` of `site/moon.yml` runs `bun run --bun build` and takes `deps: ['~:install']`, as `site:typecheck` does. Its comment says that `--bun` runs `package.json`'s `prebuild` and Astro's bin under bun wherever a Node.js is on `PATH`, as the shell, which holds none, runs them, and that the Pages workflow's job `build` runs this command, which `root:pages` holds. The comment keeps that no layer holds the task and that it shares the mutex `astro` with `typecheck`. `site/README.md`'s build line runs `bun run --bun build` (design, Decision 3). Verify: `devenv shell -- moon run site:build` passes, installing the packages and building every page into `site/dist`.
+- [x] 2.1 The task `build` of `site/moon.yml` runs `bun run --bun build` and takes `deps: ['~:install']`, as `site:typecheck` does. Its comment says that `--bun` runs `package.json`'s `prebuild` and Astro's bin under bun wherever a Node.js is on `PATH`, as the shell, which holds none, runs them, and that the Pages workflow's job `build` runs this command, which `root:pages` holds. The comment keeps that no layer holds the task and that it shares the mutex `astro` with `typecheck`. `site/README.md`'s build line runs `bun run --bun build` (design, Decision 3). Verify: `devenv shell -- moon run site:build` passes, installing the packages and building every page into `site/dist`.
 
 ## 3. The Pages workflow and its check
 

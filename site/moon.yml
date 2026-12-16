@@ -37,12 +37,16 @@ tasks:
     command: 'vale src/content/docs'
     inputs: ['src/content/docs/**/*', '/.vale.ini', '/styles/**/*', '/devenv.nix', '/devenv.lock', '/.prototools']
     tags: [check-fast]
-  # The Pages workflow's, in no layer: no gate runs it. It shares the mutex
+  # The Pages workflow's, in no layer: no gate runs it. `--bun` runs
+  # package.json's prebuild and astro's bin under bun wherever a Node.js is
+  # on PATH, as the shell, which holds none, runs them; the workflow's job
+  # build runs this command, which root:pages holds. It shares the mutex
   # astro with typecheck.
   build:
-    command: 'bun run build'
+    command: 'bun run --bun build'
     inputs: ['**/*', '/docs/diagrams/diagrams.py', '/devenv.nix', '/devenv.lock', '/.prototools']
     outputs: ['dist']
+    deps: ['~:install']
     options: {cache: false, mutex: 'astro'}
   # No layer: it checks nothing, and the tasks that need the packages run
   # it first. It installs bun.lock's packages with no network, from bun's
