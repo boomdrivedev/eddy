@@ -2,7 +2,7 @@
 
 ## Context
 
-`.github/workflows/pages.yml` has three jobs on `ubuntu-latest`, an x86_64 runner:
+`.github/workflows/pages.yml` runs on a push to `main` that touches `site/**`, `docs/diagrams/**`, `.vale.ini`, `styles/**` or the workflow itself, and on `workflow_dispatch`. It has three jobs on `ubuntu-latest`, an x86_64 runner:
 
 - `prose` checks out the tree, installs Nix with `cachix/install-nix-action@v31`, takes devenv's cache with `cachix/cachix-action@v16`, adds devenv with `nix profile add nixpkgs#devenv`, and runs `devenv shell -- prose`. That script runs `vale site/src/content/docs` from the root.
 - `build`, after `prose`, takes bun 1.4.2 from `oven-sh/setup-bun@v2`, runs `bun install --frozen-lockfile` and then `bun run build` in `site/`, and uploads `site/dist`.
@@ -10,56 +10,49 @@
 
 The devenv shell gives the tools from `devenv.nix`:
 
-- Vale from its own release at `valeVersion = "3.24.0"`, with one SHA-256 for each of the four release archives. The x86_64 Linux archive is `vale_<version>_Linux_64-bit.tar.gz`, and it holds `vale` at its top.
+- Vale from its own release at `valeVersion`, and the script `prose`, which runs it over the pages.
 - bun is `pkgs.bun` of the shell's nixpkgs, 1.4.2 at `devenv.lock`. No line of the tree states its version, and `site/bun.lock` is that bun's lock.
 - python3 is `pkgs.python3`, which no line pins.
 - The shell holds no Node.js.
 
-`site:build` runs `bun run build`. That runs `package.json`'s `prebuild`, `node scripts/diagrams.mjs`, which draws the diagrams with `python3 docs/diagrams/diagrams.py`, and then `astro build`, whose bin starts `#!/usr/bin/env node`. `bun run` runs `node` from `PATH` where one is there, and stands in a `node` of its own only where none is. So in the shell the build runs under bun, and on the runner, which carries a Node.js, the job's build runs under that Node.js. This was checked on 2026-12-16 with a `node` on `PATH` that fails: `bun run build` ran it for `prebuild` and failed, and `bun run --bun build` built every page. `site:prose` runs `vale src/content/docs` in `site/`, and Vale finds `/.vale.ini` above it.
+`site:prose`, tagged `check-fast`, runs `vale src/content/docs` in `site/`, and Vale finds `/.vale.ini` above it. `site:build` runs `bun run build`. That runs `package.json`'s `prebuild`, `node scripts/diagrams.mjs`, which draws the diagrams with `python3 docs/diagrams/diagrams.py`, and then `astro build`, whose bin starts `#!/usr/bin/env node`. `bun run` runs `node` from `PATH` where one is there, and stands in a `node` of its own only where none is. So in the shell the build runs under bun, and on the runner, which carries a Node.js, the job's build runs under that Node.js. This was checked on 2026-12-16 with a `node` on `PATH` that fails: `bun run build` ran it for `prebuild` and failed, and `bun run --bun build` built every page.
 
 `site/**` is outside treefmt's reach (`treefmt.nix`). A shell script at the root is formatted by shfmt and linted by shellcheck through `root:format`. treefmt's yamlfmt lays out `pages.yml`, so a check can read it line by line.
 
 No clause of eddy's statement, `design/eddy/requirements.md` in boomdrivedev/blueprints, covers the site or its workflow. This design relies on these claims in Boom:
 
 - `nix-is-installed-on-a-github-hosted-runner-only-to-build-nix-packages`: it names a pages job that installs Nix or enters a shell that Nix builds as a break.
-- `a-tool-runs-in-a-workflow-only-as-one-step-of-its-own-action`: it binds a family tool. Vale and bun are no family tools, so the jobs' setup steps are their own.
+- `no-task-reads-markdown@a25dda6425d7`: it names a task or workflow that runs Vale over the pages as a break, and allows Vale when a writer runs it from the shell, which no task or workflow runs. `site:prose` and the job `prose` break it.
+- `a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools@94039ee623a8`, which is proposed and waits on a person's accept: a pages job runs the command of the site's task with the shell's tools, and a version that the workflow names is held to the shell's.
+- `a-tool-runs-in-a-workflow-only-as-one-step-of-its-own-action`: it binds a family tool. bun is no family tool, so its setup step is `oven-sh/setup-bun`.
 - `tools-at-their-pinned-versions`: where two files pin one tool, a check fails when they differ.
 - `a-check-runs-at-the-gates-that-require-it`: the gate runs `check-static` alone, and no test runs in a gate (the user, 2026-12-03, in `.config/sluice.toml`).
-
-Boom's pages job builds its site the same way, by its change `booms-pages-build-installs-no-nix` and its decision `booms-pages-job-takes-the-shells-bun-by-setup-bun-and-installs-no-nix`, which is proposed.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- The jobs check and build the site with the Vale and the bun that the devenv shell pins, with the commands of `site:prose` and `site:build`, and with no Nix.
-- One check fails where the workflow and the shell's pins or commands differ.
+- The workflow builds the site with the bun that the devenv shell pins, with the command of `site:build`, and with no Nix.
+- No job of the workflow and no task of the site runs Vale. Vale stays a writer's command in the shell.
+- One check fails where the workflow and the shell's pin or `site:build`'s command differ, or where a job or a task runs Vale.
 
 **Non-Goals:**
 
-- The workflow's trigger, its paths, its permissions and its concurrency, and the job `deploy`, do not change.
+- The workflow's permissions and concurrency, its `workflow_dispatch` and its push to `main`, and the job `deploy`, do not change.
 - The versions of `actions/checkout`, `oven-sh/setup-bun`, `actions/upload-pages-artifact` and `actions/deploy-pages` do not move.
-- `site:install` and `site:prose` keep their commands. `.vale.ini`, the shell's `prose` and `diagrams` scripts, `devenv.yaml` and `devenv.lock` do not change.
+- `site:install` keeps its command. Vale in `devenv.nix`, the shell's `prose` and `diagrams` scripts, `.vale.ini`'s rules, `styles/`, `devenv.yaml` and `devenv.lock` do not change.
 - No check of the workflow joins the gate.
 
 ## Decisions
 
-### 1. Vale comes from its release at `devenv.nix`'s pin, checked by its hash
+### 1. No job or task runs Vale
 
-The job `prose` names Vale's version and the hash of its x86_64 Linux archive in the step's `env`, `VALE_VERSION` and `VALE_SHA256`. These are `devenv.nix`'s `valeVersion` and its `sha256` of the `Linux_64-bit` asset. The step runs these commands:
-
-- it fetches `https://github.com/errata-ai/vale/releases/download/v$VALE_VERSION/vale_${VALE_VERSION}_Linux_64-bit.tar.gz` with `curl --fail --silent --show-error --location --retry 3` into `$RUNNER_TEMP`;
-- it checks the archive with `sha256sum --check --strict` against `VALE_SHA256`;
-- it extracts `vale` into `$RUNNER_TEMP/vale` and adds that folder to `$GITHUB_PATH`.
-
-A later step runs `site:prose`'s command, `vale src/content/docs`, with `working-directory: site`. So the job runs the bytes the shell runs and checks what `site:prose` checks. An archive whose hash differs fails the job before Vale runs, and nothing deploys.
+The job `prose` goes, and so does the task `prose` of `site/moon.yml`. The job `build` has no `needs`. Vale stays in the devenv shell at `devenv.nix`'s pin, and a writer runs it as `devenv shell -- prose`. `no-task-reads-markdown` allows that, and it puts what a page says on its writers. `.vale.ini` and `styles/` stay for them, and their comments say that a writer runs Vale and no job or task does.
 
 Paths not taken:
 
-- **`errata-ai/vale-action`.** It runs Vale through reviewdog to annotate a pull request, adds a tool the shell lacks, and checks no download by its digest.
-- **No job `prose`, leaving Vale to `site:prose` by hand.** The workflow would deploy prose that no check read, which is more than this change's brief asks.
-- **The step reads `devenv.nix`'s pins when it runs.** That would keep one pin, but the workflow would parse a Nix file, and a line that is not a comment would name `devenv`.
-- **Vale from the runner's package manager.** It pins no version.
+- **Vale from its release in the job, checked by its hash.** That job runs Vale over the pages, which `no-task-reads-markdown` names as a break, however it gets Vale.
+- **`site:prose` kept in no layer.** It is still a task that runs Vale over the pages.
 
 ### 2. bun comes from `oven-sh/setup-bun` at the version that `devenv.nix` asserts
 
@@ -89,18 +82,18 @@ The job keeps `bun install --frozen-lockfile` in `site/`, with the runner's netw
 
 Path not taken: **`actions/setup-python` at a version.** It would add a pin that the shell does not have.
 
-### 5. The workflow's paths do not change
+### 5. The workflow runs on a change to what the build reads
 
-The workflow still runs on a push to `main` that touches `site/**`, `docs/diagrams/**`, `.vale.ini`, `styles/**` or the workflow itself, and on `workflow_dispatch`. A move of `valeVersion`, its hashes or bun's assert in `devenv.nix` also moves `pages.yml`, which `root:pages` holds. So the push that moves a pin touches the workflow, and the workflow runs.
+The workflow runs on a push to `main` that touches `site/**`, `docs/diagrams/**` or the workflow itself, and on `workflow_dispatch`. `.vale.ini` and `styles/**` leave its paths, since no job reads them. A move of bun's assert in `devenv.nix` also moves `pages.yml`'s `bun-version`, which `root:pages` holds. So the push that moves the pin touches the workflow, and the workflow runs.
 
 ### 6. `root:pages` holds the workflow
 
-`check-pages.sh` at the root holds the five requirements of the spec `site-pages`. It is at the root so that `root:format`'s shfmt and shellcheck own it. Its parts:
+`check-pages.sh` at the root holds the four requirements of the spec `site-pages`. It is at the root so that `root:format`'s shfmt and shellcheck own it. Its parts:
 
 - One function for each requirement takes the paths of a workflow, a `devenv.nix` and a `site/moon.yml`. It prints one line for each break, naming what the scenario names.
-- The functions read `pages.yml` line by line as yamlfmt lays it out, and a line that is not a comment is one whose first character after its indent is not `#`.
-- They read `devenv.nix`'s lines `valeVersion = "<version>";` and `assert pkgs.bun.version == "<version>";`, and the `sha256` that follows `os = "Linux_64-bit";`.
-- They read the `command` of the tasks `prose` and `build` in `site/moon.yml`.
+- The functions read `pages.yml` line by line as yamlfmt lays it out. A line that is not a comment is one whose first character after its indent is not `#`.
+- They read `devenv.nix`'s line `assert pkgs.bun.version == "<version>";`.
+- They read the `command` of each task in `site/moon.yml`.
 
 The cases run each function on the tree's files, which must print nothing. They then run it on copies in a scratch folder, one for each scenario that breaks a file, each of which must print the line its scenario names. The script prints each failing case as `check-pages: <case>: <what>` with the function's words, exits non-zero where one fails, and says that every case holds otherwise. It needs no network. `check-licenses-cases.sh` is its pattern.
 
@@ -112,18 +105,17 @@ Paths not taken:
 - **`check-static`.** The check is a test of a file against its pins, and no test runs in a gate (the user, 2026-12-03).
 - **actionlint.** It reads a workflow's syntax and holds no pin.
 
-### 7. The decision goes to Boom
+### 7. The claims that the design rests on
 
-This design makes one decision for eddy: `eddys-pages-jobs-take-the-shells-vale-and-bun-by-their-releases-and-install-no-nix`. It is a decision bound to eddy, caused by `nix-is-installed-on-a-github-hosted-runner-only-to-build-nix-packages`, with the sources `a-tool-runs-in-a-workflow-only-as-one-step-of-its-own-action` and `tools-at-their-pinned-versions`. It is proposed with this change, and it waits on a person's accept. It and boom's `booms-pages-job-takes-the-shells-bun-by-setup-bun-and-installs-no-nix` are one design: each site's job takes its shell's pins by their own releases, and a check of its own holds them. They differ only in eddy's Vale and in the two sites' build commands.
+This design is `a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools@94039ee623a8` for eddy's site, with Vale left to the writers by `no-task-reads-markdown@a25dda6425d7`. The claim is proposed and waits on a person's accept. The design proposes no claim of its own.
 
 ## Risks / Trade-offs
 
-- [GitHub's release download, npm's registry or GitHub's API for `@agentplot/site-theme` does not answer] → The job fails, and the pages that are served stay as they were. A run of `workflow_dispatch` builds again. The gate depends on none of them.
+- [Prose that no check reads deploys] → Vale runs only when a writer runs `prose` from the shell. `no-task-reads-markdown` puts what a page says on its writers, and `.vale.ini` and `styles/` stay for them.
+- [npm's registry or GitHub's API for `@agentplot/site-theme` does not answer] → The job fails, and the pages that are served stay as they were. A run of `workflow_dispatch` builds again. The gate depends on neither.
 - [A move of nixpkgs' bun at `devenv.lock` fails the shell's evaluation at the assert] → The commit that moves `devenv.lock` moves the assert and `bun-version` together, and `root:pages` fails where it moves only one.
-- [A move of `valeVersion` that leaves the workflow's version or hash behind] → `root:pages` fails, naming the workflow's value and `devenv.nix`'s. If such a move lands, the job's hash check fails before Vale runs.
-- [`root:pages` is in no gate, so a pin can land moved in one file alone] → The job then fails at its hash check or builds with another bun, and nothing that is wrong deploys unseen. The next run of `check-fast` names the file.
+- [`root:pages` is in no gate, so a pin can land moved in one file alone] → The job then builds with another bun, and the next run of `check-fast` names the file.
 - [A package or integration of the site that fails under bun] → `site:build` fails in the shell first, which already runs the build under bun, so the job meets no runtime that a host did not.
-- [`ubuntu-latest` moves to another architecture] → The `Linux_64-bit` archive does not run, and the job fails. The job's `runs-on` and the asset it fetches move together.
 
 ## Migration Plan
 
