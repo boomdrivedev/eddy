@@ -1,11 +1,13 @@
 #!/bin/sh
-# root:pages: .github/workflows/pages.yml holds the spec site-pages. It
-# installs no Nix; its job prose takes the Vale that devenv.nix pins and
-# runs site:prose's command; its job build takes the bun that devenv.nix
-# asserts and runs site:build's command, which is `bun run --bun build`
-# (tools-at-their-pinned-versions). One function holds each requirement:
-# it reads a workflow, a devenv.nix and a site/moon.yml, the workflow line
-# by line as yamlfmt lays it out, and prints one line for each break.
+# root:pages: .github/workflows/pages.yml and the site's tasks hold the
+# spec site-pages. The workflow installs no Nix; no job of it and no task
+# of site/moon.yml runs Vale (no-task-reads-markdown); its job build takes
+# the bun that devenv.nix asserts (tools-at-their-pinned-versions) and runs
+# site:build's command, which is `bun run --bun build`
+# (a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools). One
+# function holds each requirement: it reads a workflow, a devenv.nix and a
+# site/moon.yml, the workflow line by line as yamlfmt lays it out, and
+# prints one line for each break.
 #
 # Its cases run each function on the tree's three files, which must print
 # nothing, then on copies in a scratch folder, each breaking a file as one
@@ -27,17 +29,6 @@ tab=$(printf '\t')
 # a tab and the line.
 code() {
   awk '!/^[[:space:]]*#/ && !/^[[:space:]]*$/ { print NR "\t" $0 }' "$1"
-}
-
-# The lines of the job `$2` of the workflow `$1` that are not comments, as
-# `code` gives them.
-job() {
-  awk -v job="$2" '
-    /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
-    /^[^ ]/ { injobs = ($0 ~ /^jobs:/); in_job = 0; next }
-    injobs && /^  [^ ]/ { in_job = ($0 == "  " job ":"); next }
-    in_job { print NR "\t" $0 }
-  ' "$1"
 }
 
 # The steps of the job `$2` of the workflow `$1`, one line each: its line
@@ -134,23 +125,22 @@ command_of() {
   ' "$1"
 }
 
-# devenv.nix `$1`'s valeVersion.
-vale_version() {
-  sed -n 's/^[[:space:]]*valeVersion = "\([^"]*\)";[[:space:]]*$/\1/p' "$1" | sed -n 1p
-}
-
-# devenv.nix `$1`'s sha256 of Vale's Linux_64-bit asset: the first that
-# follows the line `os = "Linux_64-bit";`.
-vale_linux_sha256() {
+# Each task of the site/moon.yml `$1` with a command, one line each: its
+# name, a tab and its command.
+commands() {
   awk '
+    function unquote(v) {
+      if (length(v) >= 2 && substr(v, 1, 1) == substr(v, length(v), 1) && substr(v, 1, 1) ~ /["\047]/)
+        return substr(v, 2, length(v) - 2)
+      return v
+    }
     /^[[:space:]]*#/ { next }
-    /^[[:space:]]*os = "Linux_64-bit";/ { found = 1; next }
-    found && /^[[:space:]]*sha256 = "/ {
+    /^[^ ]/ { intasks = ($0 ~ /^tasks:/); task = ""; next }
+    intasks && /^  [^ ]/ { task = $0; sub(/^  /, "", task); sub(/:.*/, "", task); next }
+    task != "" && /^    command:/ {
       value = $0
-      sub(/^[[:space:]]*sha256 = "/, "", value)
-      sub(/".*/, "", value)
-      print value
-      exit
+      sub(/^    command:[[:space:]]*/, "", value)
+      print task "\t" unquote(value)
     }
   ' "$1"
 }
@@ -180,47 +170,24 @@ installs_no_nix() {
   '
 }
 
-# The job prose takes the Vale that devenv.nix `$2` pins: the Linux_64-bit
-# release at its valeVersion, checked by sha256sum against its hash.
-takes_devenvs_vale() {
-  _steps=$(steps "$1" prose)
-  _lines=$(job "$1" prose)
-  _pinned=$(vale_version "$2")
-  _hash=$(vale_linux_sha256 "$2")
-  _named=$(field "$_steps" VALE_VERSION)
-  _named_hash=$(field "$_steps" VALE_SHA256)
-  if [ -z "$_pinned" ]; then
-    echo "Vale's version: devenv.nix gives no valeVersion"
-  elif [ "$_named" != "$_pinned" ]; then
-    echo "Vale's version: the job prose names ${_named:-none} as VALE_VERSION, devenv.nix's valeVersion is $_pinned"
-  fi
-  if [ -z "$_hash" ]; then
-    echo "Vale's hash: devenv.nix gives no sha256 of the Linux_64-bit asset"
-  elif [ "$_named_hash" != "$_hash" ]; then
-    echo "Vale's hash: the job prose names ${_named_hash:-none} as VALE_SHA256, devenv.nix's sha256 of the Linux_64-bit asset is $_hash"
-  fi
-  # The URL holds the step's own variables, as the shell expands them.
-  # shellcheck disable=SC2016
-  _url='https://github.com/errata-ai/vale/releases/download/v$VALE_VERSION/vale_${VALE_VERSION}_Linux_64-bit.tar.gz'
-  if ! printf '%s\n' "$_lines" | grep -qF "$_url"; then
-    echo "Vale's release: the job prose fetches no $_url"
-  fi
-  if ! printf '%s\n' "$_lines" | grep -F 'sha256sum --check' | grep -qF 'VALE_SHA256'; then
-    echo "Vale's hash: the job prose checks no archive with sha256sum --check against VALE_SHA256"
-  fi
-}
-
-# The job prose runs, with working-directory site, the command that the
-# site/moon.yml `$3` gives its task prose.
-checks_prose_as_site_prose() {
-  _command=$(command_of "$3" prose)
-  if [ -z "$_command" ]; then
-    echo "the task prose: site/moon.yml gives it no command"
-    return
-  fi
-  if [ -z "$(step "$(steps "$1" prose)" "run=$_command" working-directory=site)" ]; then
-    echo "the job prose runs no step of the task prose's command, $_command, with working-directory site"
-  fi
+# No job of the workflow `$1` and no task of the site/moon.yml `$3` runs
+# Vale: no line of the workflow that is not a comment holds vale, in any
+# case, or styles/, and no task's command holds vale.
+runs_no_vale() {
+  code "$1" | awk -F '\t' '
+    {
+      line = $0
+      sub(/^[^\t]*\t/, "", line)
+      words = ""
+      if (index(tolower(line), "vale")) words = words ", vale"
+      if (index(line, "styles/")) words = words ", styles/"
+      if (words != "") {
+        sub(/^[[:space:]]*/, "", line)
+        print "the workflow'\''s line " $1 " holds " substr(words, 3) ": " line
+      }
+    }
+  '
+  commands "$3" | awk -F '\t' 'index(tolower($2), "vale") { print "the task " $1 " runs Vale: " $2 }'
 }
 
 # The job build gets bun by a step oven-sh/setup-bun@v2 whose bun-version
@@ -273,7 +240,7 @@ builds_as_site_build() {
   fi
 }
 
-requirements='installs_no_nix takes_devenvs_vale checks_prose_as_site_prose takes_devenvs_bun builds_as_site_build'
+requirements='installs_no_nix runs_no_vale takes_devenvs_bun builds_as_site_build'
 workflow=.github/workflows/pages.yml
 devenv=devenv.nix
 moon=site/moon.yml
@@ -298,7 +265,8 @@ fresh() {
   cp "$2" "$copy"
 }
 
-# The copy with the step `$2` after the first line that is `$1`.
+# The copy with the lines `$2`, each ended by \n but the last, after the
+# first line that is `$1`.
 add_after() {
   awk -v at="$1" -v add="$2" '{ print } !done && $0 == at { print add; done = 1 }' "$copy" >"$copy.new"
   mv "$copy.new" "$copy"
@@ -368,21 +336,21 @@ fresh "a step that enters a devenv shell" "$workflow"
 add_after "$checkout" '      - run: devenv shell -- prose'
 breaks installs_no_nix "$workflow" 'holds devenv: - run: devenv shell -- prose'
 
-fresh "a Vale version that is not valeVersion" "$workflow"
-swap "          VALE_VERSION: $(vale_version "$devenv")" '          VALE_VERSION: 0.0.1'
-breaks takes_devenvs_vale "$workflow" \
-  "Vale's version: the job prose names 0.0.1 as VALE_VERSION, devenv.nix's valeVersion is $(vale_version "$devenv")"
+fresh "a job prose that runs Vale" "$workflow"
+add_after 'jobs:' '  prose:\n    runs-on: ubuntu-latest\n    steps:\n      - run: vale src/content/docs\n        working-directory: site'
+breaks runs_no_vale "$workflow" 'holds vale: - run: vale src/content/docs'
 
-fresh "a Vale hash that is not the Linux_64-bit asset's" "$workflow"
-other=0000000000000000000000000000000000000000000000000000000000000000
-swap "          VALE_SHA256: $(vale_linux_sha256 "$devenv")" "          VALE_SHA256: $other"
-breaks takes_devenvs_vale "$workflow" \
-  "Vale's hash: the job prose names $other as VALE_SHA256, devenv.nix's sha256 of the Linux_64-bit asset is $(vale_linux_sha256 "$devenv")"
+fresh "paths that name .vale.ini" "$workflow"
+add_after '      - site/**' '      - .vale.ini'
+breaks runs_no_vale "$workflow" 'holds vale: - .vale.ini'
 
-fresh "a job prose that runs vale ." "$workflow"
-swap "      - run: $(command_of "$moon" prose)" '      - run: vale .'
-breaks checks_prose_as_site_prose "$workflow" \
-  "the job prose runs no step of the task prose's command, $(command_of "$moon" prose)"
+fresh "paths that name styles/" "$workflow"
+add_after '      - site/**' '      - styles/**'
+breaks runs_no_vale "$workflow" 'holds styles/: - styles/**'
+
+fresh "a task prose that runs Vale" "$moon"
+add_after 'tasks:' "  prose:\n    command: 'vale src/content/docs'"
+breaks runs_no_vale "$moon" 'the task prose runs Vale: vale src/content/docs'
 
 fresh "a bun-version that devenv.nix does not assert" "$workflow"
 swap "          bun-version: $(bun_version "$devenv")" '          bun-version: 0.0.1'
