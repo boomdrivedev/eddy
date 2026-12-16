@@ -4,8 +4,10 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 # bun and Biome come from the devenv shell. Each check is one task, in the
 # fast layer: its sources' format and lint by Biome, by the settings in
 # /biome.json, and its types, the .astro components' among them, by astro
-# check, which the gate requires too (check-static); and its prose by
-# Vale. Its build is the Pages workflow's and is part of no layer.
+# check, which the gate requires too (check-static). Its build is the Pages
+# workflow's and is part of no layer. No task reads its pages' prose: a
+# writer runs Vale from the devenv shell, as `prose`
+# (no-task-reads-markdown).
 language: 'typescript'
 layer: 'application'
 
@@ -33,10 +35,6 @@ tasks:
     deps: ['~:install']
     tags: [check-fast, check-static]
     options: {mutex: 'astro'}
-  prose:
-    command: 'vale src/content/docs'
-    inputs: ['src/content/docs/**/*', '/.vale.ini', '/styles/**/*', '/devenv.nix', '/devenv.lock', '/.prototools']
-    tags: [check-fast]
   # The Pages workflow's, in no layer: no gate runs it. `--bun` runs
   # package.json's prebuild and astro's bin under bun wherever a Node.js is
   # on PATH, as the shell, which holds none, runs them; the workflow's job

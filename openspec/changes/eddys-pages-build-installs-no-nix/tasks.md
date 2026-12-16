@@ -12,7 +12,7 @@ Each check runs as written from the worktree's root. The verify stage runs the b
 
 ## 3. The Pages workflow and its check
 
-- [ ] 3.1 `.github/workflows/pages.yml` builds the site with no Nix and no Vale, as the spec `site-pages` says and the design's Decisions 1 to 5 lay out. Its permissions, concurrency and job `deploy` stay as they are. The job `prose` goes. The push's paths are `site/**`, `docs/diagrams/**` and `.github/workflows/pages.yml`, and `workflow_dispatch` stays. The job `build` has no `needs`, and its steps, in order, are:
+- [x] 3.1 `.github/workflows/pages.yml` builds the site with no Nix and no Vale, as the spec `site-pages` says and the design's Decisions 1 to 5 lay out. Its permissions, concurrency and job `deploy` stay as they are. The job `prose` goes. The push's paths are `site/**`, `docs/diagrams/**` and `.github/workflows/pages.yml`, and `workflow_dispatch` stays. The job `build` has no `needs`, and its steps, in order, are:
   - `actions/checkout@v5`;
   - `oven-sh/setup-bun@v2` with `bun-version: 1.4.2`;
   - `run: bun install --frozen-lockfile` with `working-directory: site`;

@@ -4,16 +4,16 @@
 # deployment → Source); after that every push to main that touches the
 # site or the diagrams it draws deploys.
 #
-# The jobs take their tools with no Nix: the site is no Nix package
-# (nix-is-installed-on-a-github-hosted-runner-only-to-build-nix-packages;
-# eddys-pages-jobs-take-the-shells-vale-and-bun-by-their-releases-and-install-no-nix).
-# Vale is its own release at the version devenv.nix pins, checked against
-# the hash devenv.nix gives it before it runs. bun is oven-sh/setup-bun's at
-# the version devenv.nix asserts of the shell's. The packages are
-# site/bun.lock's, from the registry, and python3, which draws the
-# diagrams, is the runner's. Each job runs the command of its site task,
-# site:prose and site:build, and root:pages (check-pages.sh) holds the
-# workflow to devenv.nix's pins and to those commands.
+# The job build runs site:build's command with the shell's tools
+# (a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools), and with
+# no Nix, since the site is no Nix package
+# (nix-is-installed-on-a-github-hosted-runner-only-to-build-nix-packages).
+# bun is oven-sh/setup-bun's at the version devenv.nix asserts of the
+# shell's. The packages are site/bun.lock's, from the registry, and
+# python3, which draws the diagrams, is the runner's. No job runs Vale over
+# the pages: a writer runs it from the shell (no-task-reads-markdown).
+# root:pages (check-pages.sh) holds the workflow to devenv.nix's pin and to
+# site:build's command.
 name: pages
 
 on:
@@ -22,8 +22,6 @@ on:
     paths:
       - site/**
       - docs/diagrams/**
-      - .vale.ini
-      - styles/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -37,32 +35,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The prose, by Vale, before anything is built (.vale.ini), as site:prose
-  # checks it.
-  prose:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      # Vale's release for x86_64 Linux at devenv.nix's valeVersion, and
-      # devenv.nix's sha256 of its Linux_64-bit asset: an archive whose hash
-      # differs fails the job before Vale runs
-      # (tools-at-their-pinned-versions).
-      - env:
-          VALE_VERSION: 3.24.0
-          VALE_SHA256: 867534ddb678abca7f214bc4706ead0922bd5252ffe8035fc227013f66c8b214
-        run: |
-          archive="$RUNNER_TEMP/vale.tar.gz"
-          curl --fail --silent --show-error --location --retry 3 --output "$archive" \
-            "https://github.com/errata-ai/vale/releases/download/v$VALE_VERSION/vale_${VALE_VERSION}_Linux_64-bit.tar.gz"
-          echo "$VALE_SHA256  $archive" | sha256sum --check --strict
-          mkdir -p "$RUNNER_TEMP/vale"
-          tar -xzf "$archive" -C "$RUNNER_TEMP/vale" vale
-          echo "$RUNNER_TEMP/vale" >>"$GITHUB_PATH"
-      - run: vale src/content/docs
-        working-directory: site
-
   build:
-    needs: prose
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
