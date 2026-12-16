@@ -75,6 +75,15 @@ tasks:
     inputs: ['/check-pages.sh', '/.github/workflows/pages.yml', '/devenv.nix', '/site/moon.yml', '/devenv.lock']
     tags: [check-fast, check-static]
     options: {runFromWorkspaceRoot: true}
+  # root:pages' cases, each a copy of the tree's three files in a scratch
+  # folder that breaks one as a scenario of site-pages says
+  # (check-pages-cases.sh). They are tests, and no test runs in a gate (the
+  # user, 2026-12-03), so no gate runs them.
+  pages-cases:
+    command: 'sh check-pages-cases.sh'
+    inputs: ['/check-pages.sh', '/check-pages-cases.sh', '/.github/workflows/pages.yml', '/devenv.nix', '/site/moon.yml', '/devenv.lock']
+    tags: [check-fast]
+    options: {runFromWorkspaceRoot: true}
   # Every spec under openspec/specs passes openspec validate --strict, which
   # fails a warning as an error, by the openspec devenv.nix pins. It sends
   # no usage statistics and asks for no newer release.
