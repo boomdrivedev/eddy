@@ -10,15 +10,14 @@ eddy's site at https://agentplot.github.io/eddy, an
 cd site
 bun install            # the pinned dependencies, from bun.lock
 bun run dev            # http://localhost:4321/eddy/
-bun run build          # dist/, with every internal link checked
+bun run --bun build    # dist/, with every internal link checked
 bun run shots -- <dir> # every page at 1280 and 390, light and dark, from a
                        # running preview (scripts/shots.mjs)
 ```
 
 [Vale](https://vale.sh) checks the prose from the repository root, with
 the rules in `styles/Eddy` and the settings in `.vale.ini`:
-`devenv shell -- prose`, or `moon run site:prose`, which the fast layer
-runs.
+`devenv shell -- prose`. A writer runs it, and no job or task does.
 
 ## Where the pages live
 
