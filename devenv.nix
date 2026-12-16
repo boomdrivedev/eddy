@@ -107,6 +107,15 @@ let
     installPhase = "install -Dm755 vale $out/bin/vale";
   };
 
+  # bun, which builds the site: nixpkgs' at devenv.lock, held to the version
+  # it locked site/bun.lock with. The bun-version of
+  # .github/workflows/pages.yml names the same version, and root:pages holds
+  # the two equal (tools-at-their-pinned-versions). A devenv.lock whose bun
+  # moves fails here, in the change that moves it.
+  bun =
+    assert pkgs.bun.version == "1.4.2";
+    pkgs.bun;
+
   # OpenSpec, which root:specs and root:changes validate with: the release
   # the family's kits pin, built as nixpkgs builds its older one. Bump the
   # version, then each hash from the mismatch the build reports.
@@ -157,7 +166,7 @@ in
     # The site (site/): bun builds it, Biome formats and lints its sources
     # (/biome.json), and Playwright with the one browser it drives, from
     # Nix, screenshots its pages (site/scripts/shots.mjs).
-    pkgs.bun
+    bun
     pkgs.biome
     pkgs.playwright-test
   ];

@@ -4,7 +4,7 @@ Each check runs as written from the worktree's root. The verify stage runs the b
 
 ## 1. bun's pin in the shell
 
-- [ ] 1.1 `devenv.nix` binds `bun` in its `let` to nixpkgs' bun through an assert of its version, the one that `bun --version` gives in the shell at `devenv.lock` (1.4.2), as nixfmt lays it out: `bun =`, then `assert pkgs.bun.version == "1.4.2";` on a line of its own, then `pkgs.bun;`. `packages` takes `bun` in place of `pkgs.bun`. A comment above the binding says that `.github/workflows/pages.yml`'s `bun-version` names the same version, that `root:pages` holds the two equal, and names `tools-at-their-pinned-versions` (design, Decision 2). Verify: `devenv shell -- moon run root:format` passes, which evaluates the shell through the assert and finds `devenv.nix` laid out by nixfmt and clean under deadnix.
+- [x] 1.1 `devenv.nix` binds `bun` in its `let` to nixpkgs' bun through an assert of its version, the one that `bun --version` gives in the shell at `devenv.lock` (1.4.2), as nixfmt lays it out: `bun =`, then `assert pkgs.bun.version == "1.4.2";` on a line of its own, then `pkgs.bun;`. `packages` takes `bun` in place of `pkgs.bun`. A comment above the binding says that `.github/workflows/pages.yml`'s `bun-version` names the same version, that `root:pages` holds the two equal, and names `tools-at-their-pinned-versions` (design, Decision 2). Verify: `devenv shell -- moon run root:format` passes, which evaluates the shell through the assert and finds `devenv.nix` laid out by nixfmt and clean under deadnix.
 
 ## 2. The site's build under bun
 
