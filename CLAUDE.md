@@ -37,15 +37,17 @@ to run by hand:
 | tag | what | who requires it |
 |---|---|---|
 | `check-static` | the site's format and lint (Biome) and typecheck (astro check); the root's format (treefmt) and licenses (`check-licenses.sh`) | main and `bolt/*` |
-| `check-fast` | all of `check-static`; the site's prose (Vale); the root's specs and open changes, each validated as it would archive, and the license check's cases | no gate |
+| `check-fast` | all of `check-static`; the site's prose (Vale); the root's specs and open changes, each validated as it would archive, the license check's cases, and the Pages workflow against the shell's pins and the site's tasks (`check-pages.sh`) | no gate |
 
 The projects are `site` and `root`. The site's packages are installed
 with no network, from bun's cache as the devenv shell fetched it
 (`site/scripts/install.sh`), so `site:install` runs in the gate. The
 site's build (`moon run site:build`) is the Pages workflow's and gates
-nothing. `devenv shell -- moon run :#check-static` runs what the gate
-requires, and `sluice exec main -- moon run <project>:<task>` runs a
-task under sluice's bound on this host.
+nothing. The Pages workflow runs `site:prose`'s and `site:build`'s
+commands with Vale and bun at the shell's pins and no Nix, which
+`root:pages` holds. `devenv shell -- moon run :#check-static` runs what
+the gate requires, and `sluice exec main -- moon run <project>:<task>`
+runs a task under sluice's bound on this host.
 
 flume launches eddy's work (`.config/flume.toml`): plain git worktrees,
 OpenSpec changes, landed through sluice.
