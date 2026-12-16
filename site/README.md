@@ -17,8 +17,7 @@ bun run shots -- <dir> # every page at 1280 and 390, light and dark, from a
 
 [Vale](https://vale.sh) checks the prose from the repository root, with
 the rules in `styles/Eddy` and the settings in `.vale.ini`:
-`devenv shell -- prose`, or `moon run site:prose`, which the fast layer
-runs.
+`devenv shell -- prose`. A writer runs it, and no job or task does.
 
 ## Where the pages live
 

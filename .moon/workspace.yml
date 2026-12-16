@@ -7,10 +7,10 @@
 #                 user, 2026-12-03)
 # Each check is tagged with its layer too, which agents and people run by
 # hand and no gate requires:
-#   check-fast    the site's format, lint, type check and prose; the
-#                 root's format, licenses and their cases, pages (the
-#                 Pages workflow against the shell's pins and the site's
-#                 tasks), specs and open changes
+#   check-fast    the site's format, lint and type check; the root's
+#                 format, licenses and their cases, pages (the Pages
+#                 workflow against the shell's pin and the site's tasks),
+#                 specs and open changes
 # A project for the code joins when the code does (CLAUDE.md, Checks). A
 # task whose inputs are identical to a run that passed on this host, in
 # any worktree, replays from .moon/cache/outputs (a link into the git
