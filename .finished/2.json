@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 2,
+  "branch": "main",
+  "head": "e29c6c69dd836a36693b93964c945aa2f6f4b05b",
+  "from": {
+    "agent": "bolt/eddy-is-licensed",
+    "worktree": "pull/1",
+    "head": "bolt/eddy-is-licensed"
+  },
+  "submitted": "2026-12-13T20:57:55Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "a56927d95f83c743d65549a7cd8b448060d99926",
+    "on": "ed8662f614e011c71183de824ba7c4cd0b254ec1",
+    "submissions": [
+      2
+    ]
+  },
+  "result": "passed",
+  "landed_as": "86b19bb0d282fdd6dbe94cde9baf8f995efcd739",
+  "subject": "bolt/eddy-is-licensed",
+  "under_test_ms": 23000,
+  "span": "00-43fb79f2dfe1918a359aaa5bacd3ff5d-24789ea29586ce21-01"
+}

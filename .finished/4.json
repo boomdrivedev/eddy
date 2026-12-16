@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 4,
+  "branch": "main",
+  "head": "bc27c92af750fae1fecdc831ad4e9f72ca6bf9f4",
+  "from": {
+    "agent": "bolt/eddys-pages-are-built-without-nix",
+    "worktree": "pull/2",
+    "head": "bolt/eddys-pages-are-built-without-nix"
+  },
+  "submitted": "2026-12-16T14:24:17Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "254dc6957bb83a6eb05b79d28d995a1cb8e93717",
+    "on": "86b19bb0d282fdd6dbe94cde9baf8f995efcd739",
+    "submissions": [
+      4
+    ]
+  },
+  "result": "passed",
+  "landed_as": "3f2e7f5f654529b039689cb509a0c60937c1ef13",
+  "subject": "bolt/eddys-pages-are-built-without-nix",
+  "under_test_ms": 28000,
+  "span": "00-9002ed8cdeddcc67fadd636b1b7c253c-370b150f7d967d7c-01"
+}
