@@ -65,13 +65,15 @@ tasks:
     options: {runFromWorkspaceRoot: true}
   # The Pages workflow and the site's tasks against the spec site-pages: no
   # Nix, no Vale, bun's version at devenv.nix's pin, and site:build's
-  # command, with a case for each scenario that breaks a file
-  # (check-pages.sh). It tests a file against its pins, and no test runs in
-  # a gate (the user, 2026-12-03), so no gate runs it.
+  # command (check-pages.sh). A check that the gate runs holds the
+  # workflow's versions to the shell's
+  # (a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools). It reads
+  # three files of the tree, runs no test, builds nothing and reaches no
+  # network, so the gate runs it, as it runs root:licenses.
   pages:
     command: 'sh check-pages.sh'
     inputs: ['/check-pages.sh', '/.github/workflows/pages.yml', '/devenv.nix', '/site/moon.yml', '/devenv.lock']
-    tags: [check-fast]
+    tags: [check-fast, check-static]
     options: {runFromWorkspaceRoot: true}
   # Every spec under openspec/specs passes openspec validate --strict, which
   # fails a warning as an error, by the openspec devenv.nix pins. It sends

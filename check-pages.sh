@@ -9,20 +9,17 @@
 # site/moon.yml, the workflow line by line as yamlfmt lays it out, and
 # prints one line for each break.
 #
-# Its cases run each function on the tree's three files, which must print
-# nothing, then on copies in a scratch folder, each breaking a file as one
-# scenario of the spec says, which must print the line the scenario names.
-# check-licenses-cases.sh is its pattern. It needs no network. It prints
-# each failure as one line, check-pages: <case>: <what>, exits non-zero
-# where any case fails, and says every case holds otherwise.
+# It reads the three files at the paths `$1`, `$2` and `$3`, the tree's
+# where it is given none, and nothing else. It writes nothing and needs no
+# network, so the gate runs it. It prints each break as one line,
+# check-pages: <what>, exits non-zero where there is one, and says the
+# files hold otherwise. check-pages-cases.sh holds it.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
-cd "$here"
-scratch=$(mktemp -d "${SLUICE_TMP:-${TMPDIR:-/tmp}}/check-pages.XXXXXX")
-trap 'rm -rf "$scratch"' EXIT
-cases=0
-failed=0
+workflow=${1:-$here/.github/workflows/pages.yml}
+devenv=${2:-$here/devenv.nix}
+moon=${3:-$here/site/moon.yml}
 tab=$(printf '\t')
 
 # The lines of the workflow `$1` that are not comments, each as its number,
@@ -240,143 +237,23 @@ builds_as_site_build() {
   fi
 }
 
-requirements='installs_no_nix runs_no_vale takes_devenvs_bun builds_as_site_build'
-workflow=.github/workflows/pages.yml
-devenv=devenv.nix
-moon=site/moon.yml
+for file in "$workflow" "$devenv" "$moon"; do
+  if [ ! -r "$file" ]; then
+    echo "check-pages: $file: no such file to read"
+    exit 1
+  fi
+done
 
-# Each requirement on the tree's files prints nothing.
-for requirement in $requirements; do
-  cases=$((cases + 1))
+failed=0
+for requirement in installs_no_nix runs_no_vale takes_devenvs_bun builds_as_site_build; do
   out=$("$requirement" "$workflow" "$devenv" "$moon")
   if [ -n "$out" ]; then
-    printf '%s\n' "$out" | sed "s/^/check-pages: the tree's files, $requirement: /"
+    printf '%s\n' "$out" | sed 's/^/check-pages: /'
     failed=1
   fi
 done
 
-# A copy of the tree's file `$2` for the case `$1`, in a folder of its
-# own: $copy.
-fresh() {
-  named=$1
-  cases=$((cases + 1))
-  mkdir -p "$scratch/$cases"
-  copy=$scratch/$cases/$(basename "$2")
-  cp "$2" "$copy"
-}
-
-# The copy with the lines `$2`, each ended by \n but the last, after the
-# first line that is `$1`.
-add_after() {
-  awk -v at="$1" -v add="$2" '{ print } !done && $0 == at { print add; done = 1 }' "$copy" >"$copy.new"
-  mv "$copy.new" "$copy"
-}
-
-# The copy with each line that is `$1` as `$2`.
-swap() {
-  awk -v from="$1" -v to="$2" '{ print ($0 == from ? to : $0) }' "$copy" >"$copy.new"
-  mv "$copy.new" "$copy"
-}
-
-# The copy without the step that starts at the line `$1` and the lines
-# under it.
-drop() {
-  awk -v at="$1" '
-    function indent(s) {
-      match(s, /^ */)
-      return RLENGTH
-    }
-    dropping && (indent($0) > depth || $0 ~ /^[[:space:]]*$/) { next }
-    { dropping = 0 }
-    $0 == at { dropping = 1; depth = indent($0); next }
-    { print }
-  ' "$copy" >"$copy.new"
-  mv "$copy.new" "$copy"
-}
-
-# The requirement `$1` on the copy, in place of the tree's file `$2`, prints
-# a line holding each of the words after them.
-breaks() {
-  requirement=$1
-  file=$2
-  shift 2
-  if cmp -s "$copy" "$file"; then
-    echo "check-pages: $named: the copy is the tree's $file"
-    failed=1
-    return
-  fi
-  case $file in
-  "$workflow") out=$("$requirement" "$copy" "$devenv" "$moon") ;;
-  "$devenv") out=$("$requirement" "$workflow" "$copy" "$moon") ;;
-  *) out=$("$requirement" "$workflow" "$devenv" "$copy") ;;
-  esac
-  for word; do
-    case $out in
-    *"$word"*) ;;
-    *)
-      echo "check-pages: $named: $requirement printed no line holding $word"
-      printf '%s\n' "$out" | sed 's/^/  /'
-      failed=1
-      ;;
-    esac
-  done
-}
-
-checkout='      - uses: actions/checkout@v5'
-
-fresh "a step that installs Nix" "$workflow"
-add_after "$checkout" '      - uses: cachix/install-nix-action@v31'
-breaks installs_no_nix "$workflow" 'holds nix, cachix: - uses: cachix/install-nix-action@v31'
-
-fresh "a step that takes devenv's cache" "$workflow"
-add_after "$checkout" '      - uses: cachix/cachix-action@v16'
-breaks installs_no_nix "$workflow" 'holds cachix: - uses: cachix/cachix-action@v16'
-
-fresh "a step that enters a devenv shell" "$workflow"
-add_after "$checkout" '      - run: devenv shell -- prose'
-breaks installs_no_nix "$workflow" 'holds devenv: - run: devenv shell -- prose'
-
-fresh "a job prose that runs Vale" "$workflow"
-add_after 'jobs:' '  prose:\n    runs-on: ubuntu-latest\n    steps:\n      - run: vale src/content/docs\n        working-directory: site'
-breaks runs_no_vale "$workflow" 'holds vale: - run: vale src/content/docs'
-
-fresh "paths that name .vale.ini" "$workflow"
-add_after '      - site/**' '      - .vale.ini'
-breaks runs_no_vale "$workflow" 'holds vale: - .vale.ini'
-
-fresh "paths that name styles/" "$workflow"
-add_after '      - site/**' '      - styles/**'
-breaks runs_no_vale "$workflow" 'holds styles/: - styles/**'
-
-fresh "a task prose that runs Vale" "$moon"
-add_after 'tasks:' "  prose:\n    command: 'vale src/content/docs'"
-breaks runs_no_vale "$moon" 'the task prose runs Vale: vale src/content/docs'
-
-fresh "a bun-version that devenv.nix does not assert" "$workflow"
-swap "          bun-version: $(bun_version "$devenv")" '          bun-version: 0.0.1'
-breaks takes_devenvs_bun "$workflow" \
-  "bun-version: the job build's step oven-sh/setup-bun@v2 names 0.0.1, devenv.nix asserts $(bun_version "$devenv")"
-
-fresh "no step of oven-sh/setup-bun@v2" "$workflow"
-drop '      - uses: oven-sh/setup-bun@v2'
-breaks takes_devenvs_bun "$workflow" 'oven-sh/setup-bun@v2: the job build has no step that uses it'
-
-fresh "a build step that runs bun run build" "$workflow"
-swap '      - run: bun run --bun build' '      - run: bun run build'
-breaks builds_as_site_build "$workflow" \
-  "the job build has no step that runs the task build's command, bun run --bun build"
-
-fresh "an install step with no --frozen-lockfile" "$workflow"
-swap '      - run: bun install --frozen-lockfile' '      - run: bun install'
-breaks builds_as_site_build "$workflow" \
-  'the job build has no step that runs bun install --frozen-lockfile'
-
-fresh "a task build that runs bun run build" "$moon"
-swap "    command: 'bun run --bun build'" "    command: 'bun run build'"
-breaks builds_as_site_build "$moon" \
-  'the task build runs bun run build, not bun run --bun build'
-
 if [ "$failed" -ne 0 ]; then
   exit 1
 fi
-echo "check-pages: all $cases cases hold"
+echo "check-pages: the Pages workflow and the site's tasks hold site-pages"
