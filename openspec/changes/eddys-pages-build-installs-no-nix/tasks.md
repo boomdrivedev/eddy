@@ -12,7 +12,7 @@ Each check runs as written from the worktree's root. The verify stage runs the b
 
 ## 3. The Pages workflow and its check
 
-- [ ] 3.1 `.github/workflows/pages.yml` checks and builds the site with no Nix, as the spec `site-pages` says and the design's Decisions 1 to 5 lay out. Its trigger, permissions, concurrency and job `deploy` stay as they are. The job `prose`'s steps, in order:
+- [x] 3.1 `.github/workflows/pages.yml` checks and builds the site with no Nix, as the spec `site-pages` says and the design's Decisions 1 to 5 lay out. Its trigger, permissions, concurrency and job `deploy` stay as they are. The job `prose`'s steps, in order:
   - `actions/checkout@v5`, as today;
   - a step whose `env` holds `VALE_VERSION: 3.24.0` and `VALE_SHA256` set to `devenv.nix`'s `sha256` of the `Linux_64-bit` asset. Its `run` fetches `https://github.com/errata-ai/vale/releases/download/v$VALE_VERSION/vale_${VALE_VERSION}_Linux_64-bit.tar.gz` with `curl --fail --silent --show-error --location --retry 3` into `$RUNNER_TEMP`, then checks it with `sha256sum --check --strict` against `VALE_SHA256`. It then extracts `vale` into `$RUNNER_TEMP/vale` and appends that folder to `$GITHUB_PATH`;
   - `run: vale src/content/docs` with `working-directory: site`.
