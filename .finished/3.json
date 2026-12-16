@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 3,
+  "branch": "bolt/eddys-pages-are-built-without-nix",
+  "head": "847d8430c41164538f51d1f6095106f3cb0bc760",
+  "from": {
+    "agent": "change/eddys-pages-build-installs-no-nix",
+    "worktree": "change/eddys-pages-build-installs-no-nix",
+    "path": "/Users/chuck/.local/share/flume/places/760754ffbd69/change--eddys-pages-build-installs-no-nix",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-16T10:37:32Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "2ddcdee41b292aa25b0669a59d80bb0fff5b8c81",
+    "on": "86b19bb0d282fdd6dbe94cde9baf8f995efcd739",
+    "submissions": [
+      3
+    ]
+  },
+  "result": "passed",
+  "landed_as": "bc27c92af750fae1fecdc831ad4e9f72ca6bf9f4",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 27000,
+  "span": "00-ffb17d62ddce68fe3d7996aef92b807b-6f05fb653483880c-01"
+}

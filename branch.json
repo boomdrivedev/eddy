@@ -1,0 +1,24 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/eddys-pages-are-built-without-nix",
+  "log": "sluice/log@1",
+  "base": "bc27c92af750fae1fecdc831ad4e9f72ca6bf9f4",
+  "verified": true,
+  "covered_by": {
+    "at": "bc27c92af750fae1fecdc831ad4e9f72ca6bf9f4",
+    "result": "passed",
+    "ran": 1,
+    "replayed": 5
+  },
+  "window": 2,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "bc27c92af750fae1fecdc831ad4e9f72ca6bf9f4",
+  "made_from": "main",
+  "kept": "2026-12-16T10:38:12Z"
+}
