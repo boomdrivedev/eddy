@@ -26,7 +26,7 @@ No clause of eddy's statement, `design/eddy/requirements.md` in boomdrivedev/blu
 - `a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools@94039ee623a8`, which is proposed and waits on a person's accept: a pages job runs the command of the site's task with the shell's tools, and a version that the workflow names is held to the shell's.
 - `a-tool-runs-in-a-workflow-only-as-one-step-of-its-own-action`: it binds a family tool. bun is no family tool, so its setup step is `oven-sh/setup-bun`.
 - `tools-at-their-pinned-versions`: where two files pin one tool, a check fails when they differ.
-- `a-check-runs-at-the-gates-that-require-it`: the gate runs `check-static` alone, and no test runs in a gate (the user, 2026-12-03, in `.config/sluice.toml`).
+- `a-check-runs-at-the-gates-that-require-it`: the gate runs `check-static` alone, and no test and no site build runs in a gate (the user, 2026-12-03, in `.config/sluice.toml`). A check that reads the tree's files and runs no test is in `check-static`: `root:licenses` is, while its cases are in `check-fast` alone, and so is flume's `events:schema-generated` (`flumes-gate-checks-flume-events-generated-rust-with-events-schema-generated@bfcafbfbb765`).
 
 ## Goals / Non-Goals
 
@@ -34,14 +34,14 @@ No clause of eddy's statement, `design/eddy/requirements.md` in boomdrivedev/blu
 
 - The workflow builds the site with the bun that the devenv shell pins, with the command of `site:build`, and with no Nix.
 - No job of the workflow and no task of the site runs Vale. Vale stays a writer's command in the shell.
-- One check fails where the workflow and the shell's pin or `site:build`'s command differ, or where a job or a task runs Vale.
+- A check that the gate runs fails where the workflow and the shell's pin or `site:build`'s command differ, or where a job or a task runs Vale.
 
 **Non-Goals:**
 
 - The workflow's permissions and concurrency, its `workflow_dispatch` and its push to `main`, and the job `deploy`, do not change.
 - The versions of `actions/checkout`, `oven-sh/setup-bun`, `actions/upload-pages-artifact` and `actions/deploy-pages` do not move.
 - `site:install` keeps its command. Vale in `devenv.nix`, the shell's `prose` and `diagrams` scripts, `.vale.ini`'s rules, `styles/`, `devenv.yaml` and `devenv.lock` do not change.
-- No check of the workflow joins the gate.
+- No test and no site build joins the gate.
 
 ## Decisions
 
@@ -86,23 +86,32 @@ Path not taken: **`actions/setup-python` at a version.** It would add a pin that
 
 The workflow runs on a push to `main` that touches `site/**`, `docs/diagrams/**` or the workflow itself, and on `workflow_dispatch`. `.vale.ini` and `styles/**` leave its paths, since no job reads them. A move of bun's assert in `devenv.nix` also moves `pages.yml`'s `bun-version`, which `root:pages` holds. So the push that moves the pin touches the workflow, and the workflow runs.
 
-### 6. `root:pages` holds the workflow
+### 6. `root:pages` holds the workflow in the gate, and `root:pages-cases` holds the check
+
+A check that the gate runs holds the workflow's `bun-version` to the shell's (`a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools@94039ee623a8`). The 2026-12-03 ruling keeps tests and site builds out of every gate. A check that reads the tree's files against the shell's versions is no test, so it runs in the gate, and its cases, which are tests, run by hand. `root:licenses` and `root:licenses-cases` are split in the same way.
 
 `check-pages.sh` at the root holds the four requirements of the spec `site-pages`. It is at the root so that `root:format`'s shfmt and shellcheck own it. Its parts:
 
-- One function for each requirement takes the paths of a workflow, a `devenv.nix` and a `site/moon.yml`. It prints one line for each break, naming what the scenario names.
+- It takes the paths of a workflow, a `devenv.nix` and a `site/moon.yml`, and the tree's three files where it is given none. It reads those three files alone, writes nothing and needs no network.
+- One function for each requirement reads the three files and prints one line for each break, naming what the scenario names.
 - The functions read `pages.yml` line by line as yamlfmt lays it out. A line that is not a comment is one whose first character after its indent is not `#`.
 - They read `devenv.nix`'s line `assert pkgs.bun.version == "<version>";`.
 - They read the `command` of each task in `site/moon.yml`.
 
-The cases run each function on the tree's files, which must print nothing. They then run it on copies in a scratch folder, one for each scenario that breaks a file, each of which must print the line its scenario names. The script prints each failing case as `check-pages: <case>: <what>` with the function's words, exits non-zero where one fails, and says that every case holds otherwise. It needs no network. `check-licenses-cases.sh` is its pattern.
+It prints each break as `check-pages: <what>`, exits non-zero where there is one, and says that the files hold otherwise.
 
-The task `pages` of the root project runs `sh check-pages.sh` from the workspace root, tagged `check-fast` alone. Its inputs are `/check-pages.sh`, `/.github/workflows/pages.yml`, `/devenv.nix`, `/site/moon.yml` and `/devenv.lock`.
+`check-pages-cases.sh` holds `check-pages.sh`, with `check-licenses-cases.sh` as its pattern. Its first case runs `check-pages.sh` with no paths, as the gate runs it, and it must pass. Each other case copies the tree's three files into a scratch folder of its own, breaks one of them as a scenario says, and runs `check-pages.sh` on the copies. It must fail, with the line that the scenario names. The script prints each failing case as `check-pages-cases: <case>: <what>`, exits non-zero where one fails, and says that every case holds otherwise. It needs no network.
+
+The root project's tasks run from the workspace root:
+
+- `pages` runs `sh check-pages.sh`, tagged `check-fast` and `check-static`. Its inputs are `/check-pages.sh`, `/.github/workflows/pages.yml`, `/devenv.nix`, `/site/moon.yml` and `/devenv.lock`.
+- `pages-cases` runs `sh check-pages-cases.sh`, tagged `check-fast` alone. Its inputs are those of `pages` and `/check-pages-cases.sh`.
 
 Paths not taken:
 
 - **`site:test`.** A script under `site/` is outside treefmt's reach, so no formatter would own it.
-- **`check-static`.** The check is a test of a file against its pins, and no test runs in a gate (the user, 2026-12-03).
+- **One task for the check and its cases, in `check-fast` alone.** No check that the gate runs would hold the workflow's `bun-version` to the shell's, which `a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools` names as a break.
+- **One task in `check-static` that also runs the cases.** The cases are tests, and no test runs in a gate (the user, 2026-12-03).
 - **actionlint.** It reads a workflow's syntax and holds no pin.
 
 ### 7. The claims that the design rests on
@@ -114,7 +123,8 @@ This design is `a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools@9403
 - [Prose that no check reads deploys] → Vale runs only when a writer runs `prose` from the shell. `no-task-reads-markdown` puts what a page says on its writers, and `.vale.ini` and `styles/` stay for them.
 - [npm's registry or GitHub's API for `@agentplot/site-theme` does not answer] → The job fails, and the pages that are served stay as they were. A run of `workflow_dispatch` builds again. The gate depends on neither.
 - [A move of nixpkgs' bun at `devenv.lock` fails the shell's evaluation at the assert] → The commit that moves `devenv.lock` moves the assert and `bun-version` together, and `root:pages` fails where it moves only one.
-- [`root:pages` is in no gate, so a pin can land moved in one file alone] → The job then builds with another bun, and the next run of `check-fast` names the file.
+- [A pin moved in one file alone] → `root:pages` fails in the gate, naming the workflow's `bun-version` and `devenv.nix`'s assert, so the move does not land.
+- [`root:pages` in the gate's sandbox] → It reads three files of the tree with `sh`, `awk` and `sed`, writes nothing and reaches no network.
 - [A package or integration of the site that fails under bun] → `site:build` fails in the shell first, which already runs the build under bun, so the job meets no runtime that a host did not.
 
 ## Migration Plan

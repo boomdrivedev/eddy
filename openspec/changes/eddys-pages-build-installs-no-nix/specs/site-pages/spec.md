@@ -17,8 +17,8 @@ How `.github/workflows/pages.yml` builds eddy's site for GitHub Pages on a GitHu
 
 #### Scenario: A workflow that installs Nix
 
-- **WHEN** `root:pages` reads, each in place of the tree's `pages.yml`, a copy with a step `uses: cachix/install-nix-action@v31`, one with a step `uses: cachix/cachix-action@v16`, and one with a step `run: devenv shell -- prose`
-- **THEN** it reports a line for each copy, naming the line that holds the word
+- **WHEN** `root:pages-cases` runs `check-pages.sh` on, each in place of the tree's `pages.yml`, a copy with a step `uses: cachix/install-nix-action@v31`, one with a step `uses: cachix/cachix-action@v16`, and one with a step `run: devenv shell -- prose`
+- **THEN** `check-pages.sh` fails for each copy, with a line naming the line that holds the word
 
 ### Requirement: No job or task runs Vale
 
@@ -31,17 +31,17 @@ No job of `.github/workflows/pages.yml` and no task of `site/moon.yml` SHALL run
 
 #### Scenario: A workflow that runs Vale
 
-- **WHEN** `root:pages` reads, each in place of the tree's `pages.yml`, a copy with a job `prose` whose step runs `vale src/content/docs`, one whose paths name `.vale.ini`, and one whose paths name `styles/**`
-- **THEN** it reports a line for each copy, naming the line that holds `vale` or `styles/`
+- **WHEN** `root:pages-cases` runs `check-pages.sh` on, each in place of the tree's `pages.yml`, a copy with a job `prose` whose step runs `vale src/content/docs`, one whose paths name `.vale.ini`, and one whose paths name `styles/**`
+- **THEN** `check-pages.sh` fails for each copy, with a line naming the line that holds `vale` or `styles/`
 
 #### Scenario: A task that runs Vale
 
-- **WHEN** `root:pages` reads a copy of `site/moon.yml` with a task `prose` whose command is `vale src/content/docs`, with the tree's `pages.yml`
-- **THEN** it reports a line naming the task `prose` and its command
+- **WHEN** `root:pages-cases` runs `check-pages.sh` on a copy of `site/moon.yml` with a task `prose` whose command is `vale src/content/docs`, with the tree's `pages.yml`
+- **THEN** `check-pages.sh` fails, with a line naming the task `prose` and its command
 
 ### Requirement: The job build takes the bun that devenv.nix asserts
 
-The job `build` SHALL get bun by a step `oven-sh/setup-bun@v2` whose `bun-version` is the version that `devenv.nix` asserts of nixpkgs' bun, and the devenv shell SHALL take its bun through that assert. So the job installs `site/bun.lock` with the bun that wrote it, and a check fails where the two pins differ (`tools-at-their-pinned-versions@274efe1244ff`).
+The job `build` SHALL get bun by a step `oven-sh/setup-bun@v2` whose `bun-version` is the version that `devenv.nix` asserts of nixpkgs' bun, and the devenv shell SHALL take its bun through that assert. So the job installs `site/bun.lock` with the bun that wrote it, and `root:pages`, which the gate runs, fails where the two pins differ (`tools-at-their-pinned-versions@274efe1244ff`, `a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools@94039ee623a8`).
 
 #### Scenario: The bun pin as it lands
 
@@ -50,8 +50,8 @@ The job `build` SHALL get bun by a step `oven-sh/setup-bun@v2` whose `bun-versio
 
 #### Scenario: A bun pin that differs
 
-- **WHEN** `root:pages` reads, each in place of the tree's `pages.yml`, a copy whose `bun-version` is a version that `devenv.nix` does not assert, and one with no step that uses `oven-sh/setup-bun@v2`
-- **THEN** it reports a line for each copy, naming `bun-version` or `oven-sh/setup-bun@v2`
+- **WHEN** `root:pages-cases` runs `check-pages.sh` on, each in place of the tree's `pages.yml`, a copy whose `bun-version` is a version that `devenv.nix` does not assert, and one with no step that uses `oven-sh/setup-bun@v2`
+- **THEN** `check-pages.sh` fails for each copy, with a line naming `bun-version` or `oven-sh/setup-bun@v2`
 
 ### Requirement: The job build builds the site as site:build does
 
@@ -64,10 +64,10 @@ The job `build` SHALL install `site/bun.lock`'s packages with `bun install --fro
 
 #### Scenario: A build that is not the task's
 
-- **WHEN** `root:pages` reads, each in place of the tree's `pages.yml`, a copy whose build step runs `bun run build`, and one whose install step runs `bun install` with no `--frozen-lockfile`
-- **THEN** it reports a line for each copy, naming the step of the job `build`
+- **WHEN** `root:pages-cases` runs `check-pages.sh` on, each in place of the tree's `pages.yml`, a copy whose build step runs `bun run build`, and one whose install step runs `bun install` with no `--frozen-lockfile`
+- **THEN** `check-pages.sh` fails for each copy, with a line naming the step of the job `build`
 
 #### Scenario: A build under the runner's Node.js
 
-- **WHEN** `root:pages` reads a copy of `site/moon.yml` whose task `build` runs `bun run build`, with the tree's `pages.yml`
-- **THEN** it reports a line naming the task `build` and `--bun`
+- **WHEN** `root:pages-cases` runs `check-pages.sh` on a copy of `site/moon.yml` whose task `build` runs `bun run build`, with the tree's `pages.yml`
+- **THEN** `check-pages.sh` fails, with a line naming the task `build` and `--bun`
