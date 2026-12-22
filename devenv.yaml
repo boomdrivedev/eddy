@@ -6,6 +6,12 @@ inputs:
     inputs:
       nixpkgs:
         follows: nixpkgs
+  # Gives check-openspec, which root:openspec runs.
+  plugin-openspec:
+    url: github:boomdrivedev/plugin-openspec/v0.1.0
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
   # Read for its site/packages.nix alone.
   flume:
     url: github:boomdrivedev/flume/v0.54.0
