@@ -5,7 +5,7 @@ eddy takes changes from anyone, as pull requests on
 run in its devenv shell:
 
 ```sh
-devenv shell -- moon run ':#check-static'
+devenv shell -- moon run ':#check-static' ':#check-openspec'
 ```
 
 ## License

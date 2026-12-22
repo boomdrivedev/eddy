@@ -1,6 +1,7 @@
 # The layers, one tag on each check:
-#   check-static  what the gate requires, and it runs no test
-#   check-fast    every check, by hand
+#   check-static    what the gate requires, and it runs no test
+#   check-openspec  what the gate requires of the specs and the open changes
+#   check-fast      every other check, by hand
 $schema: 'https://moonrepo.dev/schemas/workspace.json'
 
 projects:
