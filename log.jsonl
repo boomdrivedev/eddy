@@ -1,0 +1,21 @@
+{"schema":"sluice/log@1","at":"2026-12-22T08:19:47Z","event":"submitted","id":5,"head":"d330260c20d645a7c746da0a618551c96a71bcbc"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:19:48Z","event":"took","by":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:19:51Z","event":"opened","combination":"95177730e57d6113234e78d50a22235a341fe74b","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T08:19:51Z","event":"testing","combination":"95177730e57d6113234e78d50a22235a341fe74b","submissions":[5],"place":""}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:09Z","event":"claimed","combination":"95177730e57d6113234e78d50a22235a341fe74b","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:09Z","event":"testing","combination":"95177730e57d6113234e78d50a22235a341fe74b","submissions":[5],"place":"sluice/try/bolt/eddys-tree-holds-no-dead-tooling/1"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:21Z","event":"running","combination":"95177730e57d6113234e78d50a22235a341fe74b","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:29Z","event":"ran","combination":"95177730e57d6113234e78d50a22235a341fe74b","task":"root:commits","hash":"413b75038f59aced6f6cc885f965b06346e9f99069484c7f51e07aa2ee9de2ec","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:29Z","event":"replayed","combination":"95177730e57d6113234e78d50a22235a341fe74b","task":"root:format","hash":"d0915451de7a10292b247e36d810d0a4683372a092fb95874a3715f5ce52e391","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:29Z","event":"replayed","combination":"95177730e57d6113234e78d50a22235a341fe74b","task":"root:pages","hash":"3355cedca1d4acf42d0c235450366baffeb14c1b94ed166b6968c0bec7f3a387","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:29Z","event":"replayed","combination":"95177730e57d6113234e78d50a22235a341fe74b","task":"site:format","hash":"97121bb116bf9fae000605fc5b6bd1b8bcdd58b7cc70abe88a7819cd1f72f25f","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:29Z","event":"replayed","combination":"95177730e57d6113234e78d50a22235a341fe74b","task":"site:lint","hash":"e2813babeeaebac46b198eecdfb866e35dd3fcff9ef3a94df22019a4c18fc8d9","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:29Z","event":"replayed","combination":"95177730e57d6113234e78d50a22235a341fe74b","task":"site:typecheck","hash":"99881d257aab108d9d12ea6f26ccfa7ec567aa3637de2713c12c7ecee559ddae","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:29Z","event":"detail","combination":"95177730e57d6113234e78d50a22235a341fe74b","detail":{"took_ms":5252,"estimate_ms":5212,"changed":["devenv.nix",".moon/workspace.yml","cliff.toml",".versionrc",".config/flume.toml","openspec/specs/dependency-licenses/spec.md",".moon/toolchains.yml","check-pages-cases.sh",".config/kit.toml","check-licenses.sh","CLAUDE.md","check-licenses-cases.sh","openspec/config.yaml","moon.yml","devenv.lock",".config/sluice.toml","devenv.yaml","site/moon.yml",".github/workflows/pages.yml"]}}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:29Z","event":"ended","combination":"95177730e57d6113234e78d50a22235a341fe74b","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:29Z","event":"result","combination":"95177730e57d6113234e78d50a22235a341fe74b","result":"passed"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:29Z","event":"landing","ids":[5],"from":"3f2e7f5f654529b039689cb509a0c60937c1ef13","to":"d30683f7fab642f518a0557dd1959b5e2a875236"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:34Z","event":"released","place":"sluice/try/bolt/eddys-tree-holds-no-dead-tooling/1"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:34Z","event":"closed","combination":"95177730e57d6113234e78d50a22235a341fe74b","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:37Z","event":"landed","ids":[5],"to":"d30683f7fab642f518a0557dd1959b5e2a875236"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:22:38Z","event":"pending","id":5,"notification":"5:landed","why":"no session recorded"}

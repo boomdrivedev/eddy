@@ -1,0 +1,18 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/eddys-tree-holds-no-dead-tooling",
+  "log": "sluice/log@1",
+  "base": "d30683f7fab642f518a0557dd1959b5e2a875236",
+  "verified": false,
+  "window": 2,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "d30683f7fab642f518a0557dd1959b5e2a875236",
+  "made_from": "main",
+  "kept": "2026-12-22T08:22:38Z"
+}
