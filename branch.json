@@ -1,0 +1,18 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/eddys-checks-of-specs-and-format",
+  "log": "sluice/log@1",
+  "base": "bd91337d614b1c5bae737ef1a8bfba9aa2ab4fb6",
+  "verified": false,
+  "window": 2,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "bd91337d614b1c5bae737ef1a8bfba9aa2ab4fb6",
+  "made_from": "main",
+  "kept": "2026-12-22T17:00:14Z"
+}

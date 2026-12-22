@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 7,
+  "branch": "bolt/eddys-checks-of-specs-and-format",
+  "head": "11edda2d53333efd5d341f3c2a3071e4c7c806bb",
+  "from": {
+    "agent": "chore/eddy-runs-check-openspec-and-checks-its-format-in-a-copy",
+    "worktree": "chore/eddy-runs-check-openspec-and-checks-its-format-in-a-copy",
+    "path": "/Users/chuck/.local/share/flume/places/760754ffbd69/chore--eddy-runs-check-openspec-and-checks-its-format-in-a-copy",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-22T16:59:32Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "17548dfe2127d581d688e5cc2e9f9f91ebb708ac",
+    "on": "4de07dc7f4c0dce5d41488af70a3e825f17d8146",
+    "submissions": [
+      7
+    ]
+  },
+  "result": "passed",
+  "landed_as": "bd91337d614b1c5bae737ef1a8bfba9aa2ab4fb6",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 29000,
+  "span": "00-90a9c3ac9c60107e22945dfc150b3f8f-d431fa6b0f40d38f-01"
+}
