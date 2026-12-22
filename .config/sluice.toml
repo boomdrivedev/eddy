@@ -11,7 +11,7 @@ network = "localhost"
 ssh = "deneb ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGx/Ip3yodP/Rg3DdMAjJXoYuBmMxTLpPrka3ei69M/ sluice deneb"
 
 [branches."bolt/*"]
-require = ["#check-static"]
+require = ["#check-static", "#check-openspec"]
 trust = ["sessions"]
 parallel = 2
 batch = false
@@ -20,7 +20,7 @@ timeout = "10m"
 remote = "origin"
 
 [branches.main]
-require = ["#check-static"]
+require = ["#check-static", "#check-openspec"]
 trust = ["sessions"]
 parallel = 2
 batch = false

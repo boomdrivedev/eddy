@@ -145,6 +145,7 @@ in
     pkgs.python3
     proto
     openspec
+    inputs.plugin-openspec.packages.${pkgs.stdenv.hostPlatform.system}.check-openspec
     vale
     bun
     pkgs.biome
