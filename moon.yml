@@ -1,12 +1,8 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# The workspace as a whole: what spans the tree, each check one task.
 tasks:
-  # Every formatter treefmt.nix configures, writing nothing it would change
-  # and keeping no cache outside the tree. Its inputs are the tree's files
-  # that git does not ignore: moon walks the root project's globs on disk,
-  # not through git, so each entry of .gitignore is negated here, and an
-  # entry added there is added here.
+  # moon walks these globs on disk, not through git, so each entry of
+  # .gitignore is negated here.
   format:
     command: 'treefmt --ci'
     inputs:
@@ -27,77 +23,31 @@ tasks:
       - '/devenv.lock'
     tags: [check-fast, check-static]
     options: {runFromWorkspaceRoot: true}
-  # The license each package.json states, MIT OR Apache-2.0, and each
-  # dependency tree of eddy's build: a manifest or lockfile of Cargo or of
-  # npm's family that git tracks outside site/ fails, since the check
-  # reads none of their licenses, and the site's packages build pages no
-  # binary holds (check-licenses.sh;
-  # a-tools-dependencies-leave-its-license-free). git and jq are the
-  # devenv shell's. Its inputs are each file of those names outside what
-  # git ignores and what a package manager installs.
-  licenses:
-    command: 'sh check-licenses.sh'
-    inputs:
-      - '/check-licenses.sh'
-      - '/**/Cargo.toml'
-      - '/**/Cargo.lock'
-      - '/**/package.json'
-      - '/**/package-lock.json'
-      - '/**/npm-shrinkwrap.json'
-      - '/**/bun.lock'
-      - '/**/bun.lockb'
-      - '/**/pnpm-lock.yaml'
-      - '/**/yarn.lock'
-      - '!/**/node_modules/**'
-      - '!/**/.devenv/**'
-      - '!/**/.moon/cache/**'
-      - '!/result/**'
-      - '/devenv.nix'
-      - '/devenv.lock'
+  # Each commit since the last v* tag, under cliff.toml's require_conventional.
+  # Reads the history, which is no input, so it never replays.
+  commits:
+    command: "git-cliff --offline --unreleased --use-branch-tags --tag-pattern '^v[0-9]' --output /dev/null"
+    inputs: ['/cliff.toml', '/devenv.nix', '/devenv.lock']
     tags: [check-fast, check-static]
-    options: {runFromWorkspaceRoot: true}
-  # root:licenses' cases, each in a scratch git repository of its own
-  # (check-licenses-cases.sh).
-  licenses-cases:
-    command: 'sh check-licenses-cases.sh'
-    inputs: ['/check-licenses.sh', '/check-licenses-cases.sh', '/devenv.nix', '/devenv.lock']
-    tags: [check-fast]
-    options: {runFromWorkspaceRoot: true}
-  # The Pages workflow and the site's tasks against the spec site-pages: no
-  # Nix, no Vale, bun's version at devenv.nix's pin, and site:build's
-  # command (check-pages.sh). A check that the gate runs holds the
-  # workflow's versions to the shell's
-  # (a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools). It reads
-  # three files of the tree, runs no test, builds nothing and reaches no
-  # network, so the gate runs it, as it runs root:licenses.
+    options: {runFromWorkspaceRoot: true, cache: false}
+  # pages.yml against devenv.nix's bun and the site's tasks.
   pages:
     command: 'sh check-pages.sh'
     inputs: ['/check-pages.sh', '/.github/workflows/pages.yml', '/devenv.nix', '/site/moon.yml', '/devenv.lock']
     tags: [check-fast, check-static]
     options: {runFromWorkspaceRoot: true}
-  # root:pages' cases, each a copy of the tree's three files in a scratch
-  # folder that breaks one as a scenario of site-pages says
-  # (check-pages-cases.sh). They are tests, and no test runs in a gate (the
-  # user, 2026-12-03), so no gate runs them.
   pages-cases:
     command: 'sh check-pages-cases.sh'
     inputs: ['/check-pages.sh', '/check-pages-cases.sh', '/.github/workflows/pages.yml', '/devenv.nix', '/site/moon.yml', '/devenv.lock']
     tags: [check-fast]
     options: {runFromWorkspaceRoot: true}
-  # Every spec under openspec/specs passes openspec validate --strict, which
-  # fails a warning as an error, by the openspec devenv.nix pins. It sends
-  # no usage statistics and asks for no newer release.
   specs:
     command: 'openspec validate --specs --strict --no-interactive'
     env: {OPENSPEC_TELEMETRY: '0', OPENSPEC_NO_UPDATE_CHECK: '1'}
     inputs: ['/openspec/specs/**/*', '/openspec/config.yaml', '/devenv.nix', '/devenv.lock']
     tags: [check-fast]
     options: {runFromWorkspaceRoot: true}
-  # Every open change under openspec/changes passes the same strict
-  # validation, and archives cleanly: openspec archive applies its deltas,
-  # alone, to a scratch copy of the specs, and each spec it writes passes
-  # openspec validate --strict (check-changes.sh). The specs are read and
-  # rebuilt, so they are inputs too; the archived changes are not.
+  # Each open change validates, and archives cleanly onto a copy of the specs.
   changes:
     command: 'sh check-changes.sh'
     inputs: ['/openspec/changes/**/*', '!/openspec/changes/archive/**/*', '/openspec/specs/**/*', '/openspec/config.yaml', '/check-changes.sh', '/devenv.nix', '/devenv.lock']

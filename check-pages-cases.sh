@@ -4,8 +4,7 @@
 # scratch folder of its own, breaks one as a scenario of the spec
 # site-pages says, runs check-pages.sh on the copies, and reads its exit
 # and its words. The first runs check-pages.sh on the tree's files, as the
-# gate runs it. check-licenses-cases.sh is its pattern. It needs no
-# network. It prints each failure as one line, check-pages-cases: <case>:
+# gate runs it. It needs no network. It prints each failure as one line, check-pages-cases: <case>:
 # <what>, exits non-zero where any case fails, and says every case holds
 # otherwise.
 set -eu

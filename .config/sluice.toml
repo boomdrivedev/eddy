@@ -1,36 +1,17 @@
-# sluice gates every merge onto main: the checks moon tags, in eddy's
-# devenv shell, main on GitHub as the sluice app lands it. Every branch
-# requires the tasks tagged check-static alone, each project's format,
-# lint and typecheck, for the projects a candidate affects: no test, and
-# no site build, runs in any gate of a boomdrive kit. The user,
-# 2026-12-03, through afterthought-design and boomdrive-design: "We still
-# want Crew, Flume, and Sluice running but we do not want the slow tests
-# running anywhere." The layer's tag, check-fast, stays on its tasks for
-# agents and people to run by hand. Every merge into a bolt is gated on
-# main's checks too, and the bolt lands into main by sluice.
 [tests]
 runner = "moon"
 toolchain = ["devenv", "print-dev-env"]
 
 [executor]
 kind = "sandbox"
-# Nothing the checks run reaches past the host: the site's packages come
-# from bun's cache as the devenv shell fetched it outside the sandbox
-# (site/scripts/install.sh).
 network = "localhost"
 
-# The one signer whose runs the gates count, as in sluice's own policy:
-# deneb, where the sessions run and submit, signing as sessions with its
-# own key. Naming a signer keeps every branch with a remote on it, its
-# state there beside the branch, so the host that keeps main on origin
-# takes main's pull requests in
-# (a-branch-in-each-hosts-own-files-takes-no-pull-requests).
+# deneb, where the sessions run and submit.
 [signers.sessions]
 ssh = "deneb ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGx/Ip3yodP/Rg3DdMAjJXoYuBmMxTLpPrka3ei69M/ sluice deneb"
 
-# A bolt is gated as main is, and trusts the replays main trusts.
 [branches."bolt/*"]
-required = ["#check-static"]
+require = ["#check-static"]
 trust = ["sessions"]
 parallel = 2
 batch = false
@@ -38,10 +19,8 @@ flaky = "fail"
 timeout = "10m"
 remote = "origin"
 
-# A replay counts on main only when a run deneb signed recorded a pass
-# for its key: the cache also holds what open shells ran.
 [branches.main]
-required = ["#check-static"]
+require = ["#check-static"]
 trust = ["sessions"]
 parallel = 2
 batch = false
