@@ -1,13 +1,5 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# The site, Astro with Starlight, published by .github/workflows/pages.yml.
-# bun and Biome come from the devenv shell. Each check is one task, in the
-# fast layer: its sources' format and lint by Biome, by the settings in
-# /biome.json, and its types, the .astro components' among them, by astro
-# check, which the gate requires too (check-static). Its build is the Pages
-# workflow's and is part of no layer. No task reads its pages' prose: a
-# writer runs Vale from the devenv shell, as `prose`
-# (no-task-reads-markdown).
 language: 'typescript'
 layer: 'application'
 
@@ -20,13 +12,9 @@ tasks:
     command: 'biome lint .'
     inputs: ['**/*', '!node_modules/**/*', '!dist/**/*', '!.astro/**/*', '!src/generated/**/*', '/biome.json', '/devenv.nix', '/devenv.lock']
     tags: [check-fast, check-static]
-  # astro's bin starts `#!/usr/bin/env node`, and the devenv holds no node:
-  # `bun run` would stand in a `node` of bun's own written under /tmp, which
-  # the gate's sandbox does not let it write, so bun runs astro's bin
-  # itself. astro keeps its telemetry setting in the user's home, which a
-  # gate's sandbox may not let it write: with telemetry off it reads nothing
-  # there. typecheck and build both write .astro/, so they share the mutex
-  # astro and never run at once.
+  # bun runs astro's bin itself: `bun run` would write a `node` under /tmp,
+  # which the gate's sandbox refuses. With telemetry on, astro reads the
+  # user's home. typecheck and build both write .astro/, hence the mutex.
   typecheck:
     command: 'bun ./node_modules/astro/bin/astro.mjs check'
     env:
@@ -35,21 +23,15 @@ tasks:
     deps: ['~:install']
     tags: [check-fast, check-static]
     options: {mutex: 'astro'}
-  # The Pages workflow's, in no layer: no gate runs it. `--bun` runs
-  # package.json's prebuild and astro's bin under bun wherever a Node.js is
-  # on PATH, as the shell, which holds none, runs them; the workflow's job
-  # build runs this command, which root:pages holds. It shares the mutex
-  # astro with typecheck.
+  # In no layer: the Pages workflow runs this command. `--bun` keeps it off a
+  # Node.js on PATH.
   build:
     command: 'bun run --bun build'
     inputs: ['**/*', '/docs/diagrams/diagrams.py', '/devenv.nix', '/devenv.lock', '/.prototools']
     outputs: ['dist']
     deps: ['~:install']
     options: {cache: false, mutex: 'astro'}
-  # No layer: it checks nothing, and the tasks that need the packages run
-  # it first. It installs bun.lock's packages with no network, from bun's
-  # cache as the devenv shell fetched it outside the gate's sandbox by
-  # flume's site/packages.nix (scripts/install.sh).
+  # In no layer: it checks nothing.
   install:
     command: 'sh scripts/install.sh'
     inputs: ['package.json', 'bun.lock', 'scripts/install.sh', '/devenv.nix', '/devenv.lock']

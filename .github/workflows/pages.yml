@@ -1,19 +1,5 @@
-# The site (site/), built by Astro and published to GitHub Pages at
-# https://agentplot.github.io/eddy. Once, by hand, the repository's Pages
-# source must be set to "GitHub Actions" (Settings → Pages → Build and
-# deployment → Source); after that every push to main that touches the
-# site or the diagrams it draws deploys.
-#
-# The job build runs site:build's command with the shell's tools
-# (a-pages-workflow-runs-the-sites-tasks-with-the-shells-tools), and with
-# no Nix, since the site is no Nix package
-# (nix-is-installed-on-a-github-hosted-runner-only-to-build-nix-packages).
-# bun is oven-sh/setup-bun's at the version devenv.nix asserts of the
-# shell's. The packages are site/bun.lock's, from the registry, and
-# python3, which draws the diagrams, is the runner's. No job runs Vale over
-# the pages: a writer runs it from the shell (no-task-reads-markdown).
-# root:pages (check-pages.sh) holds the workflow to devenv.nix's pin and to
-# site:build's command.
+# The repository's Pages source must be "GitHub Actions", set once by hand:
+# Settings → Pages → Build and deployment → Source.
 name: pages
 
 on:
@@ -39,17 +25,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      # bun at the version devenv.nix asserts of the shell's, the bun that
-      # locked site/bun.lock (tools-at-their-pinned-versions).
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
         working-directory: site
-      # site:build's command: the build, the diagrams' script
-      # (scripts/diagrams.mjs) among it, runs under bun, never under the
-      # runner's Node.js. The diagrams are drawn by docs/diagrams/diagrams.py
-      # on the runner's python3.
+      # site:build's command.
       - run: bun run --bun build
         working-directory: site
       - uses: actions/upload-pages-artifact@v3

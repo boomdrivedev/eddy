@@ -36,8 +36,8 @@ to run by hand:
 
 | tag | what | who requires it |
 |---|---|---|
-| `check-static` | the site's format and lint (Biome) and typecheck (astro check); the root's format (treefmt), licenses (`check-licenses.sh`), and the Pages workflow against the shell's pin and the site's tasks (`check-pages.sh`) | main and `bolt/*` |
-| `check-fast` | all of `check-static`; the root's specs and open changes, each validated as it would archive, and the cases of the license check and of the Pages check (`check-pages-cases.sh`) | no gate |
+| `check-static` | the site's format and lint (Biome) and typecheck (astro check); the root's format (treefmt), the commits' messages (git-cliff, `cliff.toml`), and the Pages workflow against the shell's pin and the site's tasks (`check-pages.sh`) | main and `bolt/*` |
+| `check-fast` | all of `check-static`; the root's specs and open changes, each validated as it would archive, and the cases of the Pages check (`check-pages-cases.sh`) | no gate |
 
 The projects are `site` and `root`. The site's packages are installed
 with no network, from bun's cache as the devenv shell fetched it
@@ -59,14 +59,14 @@ OpenSpec changes, landed through sluice.
 eddy is MIT OR Apache-2.0, under MadSwan LLC's copyright line, and each
 commit of a contribution carries a DCO sign-off (CONTRIBUTING.md). Each
 `package.json` states `"license": "MIT OR Apache-2.0"`. eddy's build
-resolves no dependency, so `root:licenses` fails each manifest or
-lockfile of Cargo or of npm's family outside `site/`: the change that
+resolves no dependency, so no check reads licenses: the change that
 brings eddy's first crate or package brings the read of its licenses,
-against the family's list, in place of that refusal. The site's packages
-build its pages, and no binary holds them.
+against the family's list. The site's packages build its pages, and no
+binary holds them.
 
 ## Commits
 
 Stage by pathspec and commit the paths you wrote: `git add <paths>`,
 then `git commit -m "<subject>" -- <paths>`. Never `-a`, never `add .`.
-Conventional Commits subjects, scope the part of the tree touched.
+Conventional Commits subjects, scope the part of the tree touched:
+`root:commits` refuses any other in the gate.
