@@ -1,14 +1,13 @@
 {
   pkgs,
   lib,
-  config,
   inputs,
   ...
 }:
 
 let
-  # A tool's own release builds: nixpkgs trails proto by minor versions or
-  # more. Linux takes the static musl build, so no loader needs patching.
+  # nixpkgs trails proto by minor versions or more, so this takes its release
+  # build: the static musl one on Linux, which needs no patched loader.
   fromRelease =
     {
       name,
@@ -59,11 +58,8 @@ let
     };
   };
 
-  # The application toolchain .prototools pins, on PATH: what the shell
-  # activates. proto's home is this repository's, in the git common dir so
-  # every worktree shares it: moon puts $PROTO_HOME/bin on every task's
-  # PATH, and the user's own proto installs must never shadow the system
-  # tools above. Only this repository's pins are read.
+  # In the git common dir, so every worktree shares one proto home. moon puts
+  # $PROTO_HOME/bin on every task's PATH, so it is never the user's own.
   protoHome = ''
     PROTO_HOME="$(${lib.getExe pkgs.git} rev-parse --path-format=absolute --git-common-dir)/proto"
     export PROTO_HOME
@@ -73,9 +69,8 @@ let
     eval "$(${proto}/bin/proto activate bash --export --no-bin --config-mode upwards 2>/dev/null)"
   '';
 
-  # Vale checks the site's prose (.vale.ini, styles/Eddy). From its own
-  # release: nixpkgs trails it. Bump the version and the four hashes from
-  # the release's checksums file.
+  # nixpkgs trails Vale. To bump: the version, and the four hashes from the
+  # release's checksums file.
   valeVersion = "3.24.0";
   valeAssets = {
     aarch64-darwin = {
@@ -107,18 +102,13 @@ let
     installPhase = "install -Dm755 vale $out/bin/vale";
   };
 
-  # bun, which builds the site: nixpkgs' at devenv.lock, held to the version
-  # it locked site/bun.lock with. The bun-version of
-  # .github/workflows/pages.yml names the same version, and root:pages holds
-  # the two equal (tools-at-their-pinned-versions). A devenv.lock whose bun
-  # moves fails here, in the change that moves it.
+  # A devenv.lock whose bun moves fails to evaluate here. root:pages holds
+  # pages.yml's bun-version to this one.
   bun =
     assert pkgs.bun.version == "1.4.2";
     pkgs.bun;
 
-  # OpenSpec, which root:specs and root:changes validate with: the release
-  # the family's kits pin, built as nixpkgs builds its older one. Bump the
-  # version, then each hash from the mismatch the build reports.
+  # To bump: the version, then each hash from the mismatch the build reports.
   openspecVersion = "1.14.3";
   openspec = pkgs.openspec.overrideAttrs (
     finalAttrs: _: {
@@ -138,12 +128,8 @@ let
     }
   );
 
-  # The site's packages as site/bun.lock locks them, fetched by this shell
-  # outside the gate's sandbox into bun's cache, from which site:install
-  # installs with no network (site/scripts/install.sh). flume's function at
-  # the release devenv.yaml's input `flume` names, which owns how a site's
-  # packages reach a sandboxed gate; a release that changes its arguments
-  # fails this shell's evaluation in the change that moves it.
+  # Fetched by the shell, outside the gate's sandbox, which has no network,
+  # for site:install.
   sitePackages = import "${inputs.flume}/site/packages.nix" {
     inherit pkgs lib;
     lock = ./site/bun.lock;
@@ -152,35 +138,25 @@ let
 
 in
 {
-  # The system tools are this file's, pinned by devenv.lock; the application
-  # tools (moon) are .prototools', installed by the eddy:proto:install task
-  # on entering the shell and activated by enterShell. OpenSpec is the
-  # release pinned above, never the host's.
   packages = [
     pkgs.git
+    pkgs.git-cliff
     pkgs.jq
     pkgs.python3
     proto
     openspec
     vale
-    # The site (site/): bun builds it, Biome formats and lints its sources
-    # (/biome.json), and Playwright with the one browser it drives, from
-    # Nix, screenshots its pages (site/scripts/shots.mjs).
     bun
     pkgs.biome
     pkgs.playwright-test
   ];
 
-  # The site's packages, given to site:install by their store path
-  # (site/scripts/install.sh).
   env.EDDY_SITE_PACKAGES = "${sitePackages}";
 
   env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers-chromium}";
 
-  # moon's task archives (.moon/cache/outputs) are a link into the git common
-  # dir, so every worktree of eddy shares them. The rest of .moon/cache
-  # records the checkout's absolute paths and stays its own. The worktree is
-  # found when the shell is entered, never written in at evaluation.
+  # moon's task archives are shared by every worktree; the rest of .moon/cache
+  # records the checkout's absolute paths and stays its own.
   enterShell = ''
     if _moon_root="$(git rev-parse --show-toplevel 2>/dev/null)" &&
       _moon_common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
@@ -191,8 +167,8 @@ in
         rm -rf "$_moon_cache/outputs"
         ln -s "$_moon_common/moon-outputs" "$_moon_cache/outputs"
       fi
-      # moon puts $MOON_HOME/bin on every task's PATH too: this repository's,
-      # beside proto's, so no moon of the user's runs in a task.
+      # moon puts $MOON_HOME/bin on every task's PATH: this repository's, so no
+      # moon of the user's runs in a task.
       MOON_HOME="$_moon_common/moon-home"
       export MOON_HOME
     fi
@@ -200,10 +176,8 @@ in
     ${activate}
   '';
 
-  # The tool versions .prototools lists, installed on entering the shell,
-  # before enterShell activates them. A task, not part of enterShell: the
-  # script `devenv print-dev-env` prints holds enterShell and none of the
-  # tasks, so a check run sourcing it never installs.
+  # A task, not enterShell, so a check run that sources enterShell installs
+  # nothing.
   tasks."eddy:proto:install" = {
     exec = ''
       ${protoHome}
@@ -215,8 +189,7 @@ in
   treefmt.enable = true;
   treefmt.config = {
     imports = [ ./treefmt.nix ];
-    # The tree is found from where treefmt runs, by this file, rather than
-    # devenv's evaluated root written into the wrapper.
+    # Found from where treefmt runs, never devenv's evaluated root.
     projectRootFile = "devenv.nix";
   };
 
@@ -236,32 +209,4 @@ in
       python3 docs/diagrams/diagrams.py docs/diagrams "$@"
     '';
   };
-
-  # The floor under every commit, installed into the common hooks directory
-  # on `devenv shell`. convco refuses a message that is not a conventional
-  # commit (.versionrc), since git-cliff releases from them.
-  git-hooks.hooks = {
-    convco = {
-      enable = true;
-      settings.configPath = ".versionrc";
-    };
-    treefmt.enable = true;
-  };
-
-  # devenv 2.4 installs the hook with `prek install -c
-  # "$DEVENV_ROOT/.pre-commit-config.yaml"`, and prek writes that absolute
-  # path into the hook, which lives in the hooks directory every worktree
-  # shares. A plain `prek install` writes no path, and prek reads the
-  # config at the top of the worktree the commit is in, which devenv links
-  # there. Remove this once devenv installs without the absolute path
-  # (cachix/devenv#3270).
-  tasks."devenv:git-hooks:install".exec = lib.mkForce ''
-    set -euo pipefail
-    hooks="$(${lib.getExe pkgs.git} rev-parse --path-format=absolute --git-path hooks)"
-    for type in pre-commit commit-msg; do
-      if ! grep -q 'File generated by prek' "$hooks/$type" 2>/dev/null || grep -q -- '--config=' "$hooks/$type"; then
-        ${lib.getExe config.git-hooks.package} install --force -t "$type"
-      fi
-    done
-  '';
 }
