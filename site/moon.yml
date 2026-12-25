@@ -6,11 +6,11 @@ layer: 'application'
 tasks:
   format:
     command: 'biome format .'
-    inputs: ['**/*', '!node_modules/**/*', '!dist/**/*', '!.astro/**/*', '!src/generated/**/*', '/biome.json', '/devenv.nix', '/devenv.lock']
+    inputs: ['**/*', '!node_modules/**/*', '!dist/**/*', '!.astro/**/*', '!src/generated/**/*', '!eddy-site.tar.gz', '/biome.json', '/devenv.nix', '/devenv.lock']
     tags: [check-fast, check-static]
   lint:
     command: 'biome lint .'
-    inputs: ['**/*', '!node_modules/**/*', '!dist/**/*', '!.astro/**/*', '!src/generated/**/*', '/biome.json', '/devenv.nix', '/devenv.lock']
+    inputs: ['**/*', '!node_modules/**/*', '!dist/**/*', '!.astro/**/*', '!src/generated/**/*', '!eddy-site.tar.gz', '/biome.json', '/devenv.nix', '/devenv.lock']
     tags: [check-fast, check-static]
   # bun runs astro's bin itself: `bun run` would write a `node` under /tmp,
   # which the gate's sandbox refuses. With telemetry on, astro reads the
@@ -23,14 +23,48 @@ tasks:
     deps: ['~:install']
     tags: [check-fast, check-static]
     options: {mutex: 'astro'}
-  # In no layer: the Pages workflow runs this command. `--bun` keeps it off a
-  # Node.js on PATH.
+  # In no layer: site:links runs it. bun runs each script itself, as in
+  # typecheck, so no Node.js on PATH does.
   build:
-    command: 'bun run --bun build'
-    inputs: ['**/*', '/docs/diagrams/diagrams.py', '/devenv.nix', '/devenv.lock', '/.prototools']
+    script: |
+      set -e
+      bun scripts/diagrams.mjs
+      bun ./node_modules/astro/bin/astro.mjs build
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    inputs: ['**/*', '!eddy-site.tar.gz', '/docs/diagrams/diagrams.py', '/devenv.nix', '/devenv.lock', '/.prototools']
     outputs: ['dist']
     deps: ['~:install']
     options: {cache: false, mutex: 'astro'}
+  # The built pages against the spec site-links, which site:release checks
+  # again before it packs them.
+  links:
+    command: 'bun scripts/links.mjs dist'
+    inputs: ['dist/**/*.html', 'scripts/links.mjs', 'package.json', 'bun.lock', '/devenv.nix', '/devenv.lock', '/.prototools']
+    deps: ['~:build']
+    tags: [check-fast]
+  links-test:
+    command: 'bun test scripts/links.test.mjs'
+    inputs: ['scripts/links.mjs', 'scripts/links.test.mjs', 'package.json', 'bun.lock', '/devenv.nix', '/devenv.lock', '/.prototools']
+    deps: ['~:install']
+    tags: [check-fast]
+  # In no layer: the gates require it by name, on the pool, whose proto
+  # installs bun; python3, for the diagrams, is the runner's own. It reaches
+  # the registry, so no host runs it. --production leaves out Wrangler, which
+  # timber's apply installs.
+  release:
+    script: |
+      set -e
+      bun install --frozen-lockfile --production
+      bun scripts/diagrams.mjs
+      bun ./node_modules/astro/bin/astro.mjs build
+      bun scripts/links.mjs dist
+      tar -czf eddy-site.tar.gz -C dist .
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    inputs: ['/site/**/*', '!/site/node_modules/**/*', '!/site/dist/**/*', '!/site/.astro/**/*', '!/site/src/generated/**/*', '!/site/eddy-site.tar.gz', '/docs/diagrams/diagrams.py', '/.prototools']
+    outputs: ['eddy-site.tar.gz']
+    options: {mutex: 'astro'}
   # In no layer: it checks nothing.
   install:
     command: 'sh scripts/install.sh'
