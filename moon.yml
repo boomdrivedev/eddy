@@ -41,6 +41,51 @@ tasks:
     inputs: ['/cliff.toml', '/devenv.nix', '/devenv.lock']
     tags: [check-fast, check-static]
     options: {runFromWorkspaceRoot: true, cache: false}
+  # What the tree declares of the site's release, against the spec
+  # site-release, and its tracked files against site-links' old addresses. It
+  # reads every tracked file but Markdown, so its inputs are root:format's.
+  release:
+    command: 'sh check-release.sh'
+    inputs:
+      - '/**/*'
+      - '!/**/.devenv/**'
+      - '!/**/.devenv.flake.nix'
+      - '!/**/devenv.local.nix'
+      - '!/**/.pre-commit-config.yaml'
+      - '!/**/.moon/cache/**'
+      - '!/result'
+      - '!/result/**'
+      - '!/**/.DS_Store'
+      - '!/site/node_modules/**'
+      - '!/site/dist/**'
+      - '!/site/.astro/**'
+      - '!/site/src/generated/**'
+      - '!/site/eddy-site.tar.gz'
+      - '/devenv.nix'
+      - '/devenv.lock'
+    tags: [check-fast, check-static]
+    options: {runFromWorkspaceRoot: true}
+  release-cases:
+    command: 'sh check-release-cases.sh'
+    inputs:
+      - '/**/*'
+      - '!/**/.devenv/**'
+      - '!/**/.devenv.flake.nix'
+      - '!/**/devenv.local.nix'
+      - '!/**/.pre-commit-config.yaml'
+      - '!/**/.moon/cache/**'
+      - '!/result'
+      - '!/result/**'
+      - '!/**/.DS_Store'
+      - '!/site/node_modules/**'
+      - '!/site/dist/**'
+      - '!/site/.astro/**'
+      - '!/site/src/generated/**'
+      - '!/site/eddy-site.tar.gz'
+      - '/devenv.nix'
+      - '/devenv.lock'
+    tags: [check-fast]
+    options: {runFromWorkspaceRoot: true}
   # The specs and each open change, by the program that plugin-openspec gives
   # (the-open-changes-check-is-one-plugins-check-that-sluice-runs). devenv's
   # files pin it and openspec.

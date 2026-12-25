@@ -11,6 +11,11 @@ _: {
     # each-tools-copyright-line-names-madswan-llc).
     "LICENSE-MIT"
     "LICENSE-APACHE"
+    # The pool's two workflows, kept as `sluice init actions` writes them:
+    # yamlfmt moves the comments that open and close the room for the
+    # repository's own steps, and sluice then refuses the workflow.
+    ".github/workflows/sluice.yml"
+    ".github/workflows/sluice-pr.yml"
     "site/**"
     ".devenv/**"
     ".moon/cache/**"

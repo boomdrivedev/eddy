@@ -2,6 +2,10 @@
 runner = "moon"
 toolchain = ["devenv", "print-dev-env"]
 
+[systems]
+macos-arm64 = { os = "macos", arch = "aarch64" }
+linux-x64 = { os = "linux", arch = "x86_64" }
+
 [executor]
 kind = "sandbox"
 network = "localhost"
@@ -9,24 +13,56 @@ network = "localhost"
 # deneb, where the sessions run and submit.
 [signers.sessions]
 ssh = "deneb ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGx/Ip3yodP/Rg3DdMAjJXoYuBmMxTLpPrka3ei69M/ sluice deneb"
+systems = ["macos-arm64"]
 
+[signers.forge]
+github = { workflow = ".github/workflows/sluice.yml", ref = "refs/heads/main" }
+
+# The pool builds the site's archive, on GitHub's machine. `action` is the
+# commit that each step of sluice's action names, in both workflows:
+# `sluice init actions --force` writes it there, and keeps their own steps.
+[pools.forge]
+github = { workflow = ".github/workflows/sluice.yml", action = "75d2ebbfb17e05ddce3367d74c13dc93c9114bbe" } # v2.0.0
+signer = "forge"
+runners = { linux-x64 = "ubuntu-24.04" }
+setup = "proto"
+
+# Each layer (.moon/workspace.yml) runs on the hosts, and the pool alone
+# builds the site's archive. No gate requires #check-fast, and no test runs
+# in a gate.
+[place]
+"#check-static" = ["hosts"]
+"#check-openspec" = ["hosts"]
+"#check-fast" = ["hosts"]
+"site:release" = ["forge"]
+
+# site:release too, so a bolt's version carries the files a version of main
+# does. Only the pool has a runner for linux-x64.
 [branches."bolt/*"]
-require = ["#check-static", "#check-openspec"]
-trust = ["sessions"]
+require = ["#check-static", "#check-openspec", "site:release"]
+systems = ["macos-arm64"]
+trust = ["sessions", "forge"]
 parallel = 2
 batch = false
 flaky = "fail"
-timeout = "10m"
+timeout = "20m"
 remote = "origin"
+
+[branches."bolt/*".systems_for]
+"site:release" = ["linux-x64"]
 
 [branches.main]
-require = ["#check-static", "#check-openspec"]
-trust = ["sessions"]
+require = ["#check-static", "#check-openspec", "site:release"]
+systems = ["macos-arm64"]
+trust = ["sessions", "forge"]
 parallel = 2
 batch = false
 flaky = "fail"
-timeout = "10m"
+timeout = "20m"
 remote = "origin"
+
+[branches.main.systems_for]
+"site:release" = ["linux-x64"]
 
 [branches.main.pull_requests]
 reviews = 0
