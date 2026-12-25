@@ -39,7 +39,7 @@ The policy of sluice takes headwater's shape:
 
 - `[systems]` names `macos-arm64` and `linux-x64`, and the signer `sessions` claims `macos-arm64` alone.
 - `[signers.forge]` is `sluice.yml` on `refs/heads/main`. `[pools.forge]` names that workflow, the action's commit `75d2ebbfb17e05ddce3367d74c13dc93c9114bbe` (v2.0.0), the runner `ubuntu-24.04` for `linux-x64`, and `setup = "proto"`.
-- `[place]` puts `#check-static`, `#check-openspec` and `#check-fast` on the hosts and `site:release` on `forge`.
+- `[place]` puts `#check-static`, `#check-openspec` and `#check-fast` on the hosts and `"site:release" = ["forge"]`, so the archive is built on `linux-x64` by the pool alone and never on a host.
 - main and `bolt/*` add `site:release` to `require`, `forge` to `trust`, `systems = ["macos-arm64"]`, and `systems_for` with `site:release` on `linux-x64`. Their `timeout` goes from 10 to 20 minutes, as headwater's, so the runner has time to install its tools.
 
 This puts a build in a gate that ran none, and uses GitHub's machine for a check, which an earlier choice left out. So the person approves it before the build of this change starts.
@@ -104,7 +104,7 @@ The start page's action "Read the design" goes to the site's own page `/design/`
 ## Risks / Trade-offs
 
 - [No task on a host can run `site:release`, since its install reaches the registry] → `site:build` and `site:links` run the same scripts on a host, `root:release` holds the task's text, and the first run on the pool is the proof of the rest.
-- [Once the bolt holds this change, its gate requires `site:release`, and GitHub starts `sluice.yml` only from main. A later landing on the bolt that changes an input of the archive waits for a run that cannot start] → no other change goes into this bolt after this one. Where a fix is needed first, ops lands the two sluice workflows on main before it.
+- [Once the bolt holds this change, its gate asks for `site:release`, and nothing can start it: GitHub starts `sluice.yml` by dispatch only once the file stands on main] → no further change and no fix goes to the bolt. What the change needs is fixed in its own place before it lands on the bolt, and the bolt goes to main whole, in one landing.
 - [The key in `live` can change every Worker of production's account] → the environment admits main alone, and no job of a bolt names it.
 - [A flood or an outage of GitHub's runners stops landings that change the site] → sluice blames no submission and tries again; landings that change nothing of the site need no pool.
 
@@ -118,12 +118,16 @@ Before the bolt goes to main, each by ops or the planner:
 
 2. site-theme's bolt is on its main.
 3. boomdrivedev/eddy has the GitHub environment `live`, which admits main alone, with the secret `TIMBER_CREDENTIALS` holding the line `cloudflare-sites=<the key>`. Today it has no such environment.
-4. The repository's variable `TIMBER_REGISTRY` is settled. headwater and flume each set one of their own, and eddy has none, so its jobs would read the organization's, which is another address.
+4. boomdrivedev/eddy has a variable `TIMBER_REGISTRY` of its own, `ghcr.io/boomdrivedev/timber/boomdrive`, as headwater and millpond have since 2026-12-22. Without it eddy's jobs read the organization's, `ghcr.io/boomdrivedev/timber`, where the store refused the first site version of both (`DENIED`, runs 50633200646 and 50530353957).
 
-The landing on main, and the first version:
+The two landings on main:
 
-5. The bolt lands on main under main's gate of before, which does not require `site:release`. So that landing has no verdict of the archive, and its run of `timber.yml` refuses the publish, naming `eddy-site.tar.gz`. This one failure is expected.
-6. The next landing on main that changes a file of `site/` is built by the pool, published, and deployed. The planner sends one, such as a change of a page's words, or nothing goes live.
+5. The bolt lands on main whole, in one landing. main's gate of before judges it, and that gate does not ask for `site:release`. So no verdict covers the archive, and the run of `timber.yml` fails: the publish refuses the site, naming `eddy-site.tar.gz` and `site:release`. Until the first version, a run that `timber.yml` gets by dispatch can fail too, since the channel is empty. These failures are expected, and the address does not answer yet.
+6. The next landing on main is the first that main's new gate judges. The pool builds the archive, timber publishes the first version, and the installation deploys it. The planner sends a landing that changes an input of `site:release`, such as a page's words, so that sluice surely asks the pool for the build.
+
+The proof that this change works, `https://eddy.boomdrive.dev` answering with the site, comes after the landing of step 6, never after that of step 5.
+
+headwater and millpond went the same way. Their changes landed whole, as #44 (`06fd50a4`) and #31 (`39a17b47`), under gates that asked for `#check-static` alone, and both publishes refused the site for want of the verdict. The tag `site-v0.1.0` of each is on the next landing, #45 (`0ce8b48f`) and #33 (`3b707ad6`), which each changed `.config/sluice.toml` alone. The store then refused the files of both, as step 4 says.
 
 After `https://eddy.boomdrive.dev` answers:
 
