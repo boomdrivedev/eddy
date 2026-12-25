@@ -42,7 +42,7 @@ The policy of sluice takes headwater's shape:
 - `[place]` puts `#check-static`, `#check-openspec` and `#check-fast` on the hosts and `"site:release" = ["forge"]`, so the archive is built on `linux-x64` by the pool alone and never on a host.
 - main and `bolt/*` add `site:release` to `require`, `forge` to `trust`, `systems = ["macos-arm64"]`, and `systems_for` with `site:release` on `linux-x64`. Their `timeout` goes from 10 to 20 minutes, as headwater's, so the runner has time to install its tools.
 
-This puts a build in a gate that ran none, and uses GitHub's machine for a check, which an earlier choice left out. So the person approves it before the build of this change starts.
+This puts a build in a gate that ran none, and uses GitHub's machine for a check, which an earlier choice left out. The person approved it on 2026-12-25.
 
 - Not taken: the publish builds the archive under a `setup` of the component. timber and its action do not have it yet.
 - Not taken: deneb builds the archive. Nothing pushes a host's build to timber's store after a landing, so the publish would not find it.
@@ -75,7 +75,7 @@ The archive is `eddy-site.tar.gz`, and the installation names it with `archive`.
 - `packages: write`;
 - between sluice's two lines, the step `boomdrivedev/timber-action/push@v1`, which runs where the checks left a checkout, whatever they came to.
 
-`timber.yml` is a copy of headwater's at main `b08ce81a3`, without the line `headwater-releases` and the comment on it, since eddy makes no GitHub release. It keeps `uses: boomdrivedev/timber-action@v1`, the input `registry`, and `credentials` with the one line `${{ secrets.TIMBER_CREDENTIALS }}`. Its head comment says that the file is written by hand and that no one runs `timber init actions` here, and why. `root:release` holds its form, and no check compares it with what `timber init actions` writes.
+`timber.yml` is a copy of headwater's at main `b08ce81a3`, without the line `headwater-releases` and the comment on it, since eddy makes no GitHub release. It keeps `uses: boomdrivedev/timber-action@v1`, the input `registry`, and `credentials` with the one line `${{ secrets.TIMBER_CREDENTIALS }}`. Its permissions stay too: `contents: write` is what a publish pushes the version's tag with, so `contents: read` would stop it, and the file grants nothing wider. Its head comment says that the file is written by hand and that no one runs `timber init actions` here, and why. `root:release` holds its form, and no check compares it with what `timber init actions` writes.
 
 - Not taken: `timber init actions`. The timber on a host is newer than the one that the action installs, and the file that it writes stops the publish.
 
@@ -99,7 +99,7 @@ The start page's action "Read the design" goes to the site's own page `/design/`
 
 ### 8. site-theme is pinned by its commit
 
-`package.json` names `github:boomdrivedev/site-theme#f60b55b45709e058a533341c6c2b7f83c9c0ea6d`, on the branch `bolt/site-theme-gives-each-family-site-its-address`. That branch goes to site-theme's main first, so the commit is on its main when eddy's bolt lands. The theme's banner then links no design book, and its list gives eddy `https://eddy.boomdrive.dev/`.
+`package.json` names `github:boomdrivedev/site-theme#f60b55b45709e058a533341c6c2b7f83c9c0ea6d`, which is on site-theme's main. The theme's banner then links no design book, and its list gives eddy `https://eddy.boomdrive.dev/`.
 
 ## Risks / Trade-offs
 
@@ -112,18 +112,18 @@ The start page's action "Read the design" goes to the site's own page `/design/`
 
 Before the build of this change starts:
 
-1. The person approves the pool of Decision 1. On a no, this plan is written again.
+1. The person approves the pool of Decision 1. Done: the person said yes on 2026-12-25.
 
-Before the bolt goes to main, each by ops or the planner:
+Before the bolt goes to main. The person does steps 3 and 4 together, from one card of ops':
 
-2. site-theme's bolt is on its main.
+2. The commit of site-theme that Decision 8 pins is on its main. Done.
 3. boomdrivedev/eddy has the GitHub environment `live`, which admits main alone, with the secret `TIMBER_CREDENTIALS` holding the line `cloudflare-sites=<the key>`. Today it has no such environment.
 4. boomdrivedev/eddy has a variable `TIMBER_REGISTRY` of its own, `ghcr.io/boomdrivedev/timber/boomdrive`, as headwater and millpond have since 2026-12-22. Without it eddy's jobs read the organization's, `ghcr.io/boomdrivedev/timber`, where the store refused the first site version of both (`DENIED`, runs 50633200646 and 50530353957).
 
 The two landings on main:
 
 5. The bolt lands on main whole, in one landing. main's gate of before judges it, and that gate does not ask for `site:release`. So no verdict covers the archive, and the run of `timber.yml` fails: the publish refuses the site, naming `eddy-site.tar.gz` and `site:release`. Until the first version, a run that `timber.yml` gets by dispatch can fail too, since the channel is empty. These failures are expected, and the address does not answer yet.
-6. The next landing on main is the first that main's new gate judges. The pool builds the archive, timber publishes the first version, and the installation deploys it. The planner sends a landing that changes an input of `site:release`, such as a page's words, so that sluice surely asks the pool for the build.
+6. The next landing on main is the first that main's new gate judges. The pool builds the archive, timber publishes the first version, and the installation deploys it. That landing is the chore `eddys-pages-say-team-where-they-said-partition`, which waits for this change to be on main. It changes the words of pages, which are inputs of `site:release`, so sluice asks the pool for the build.
 
 The proof that this change works, `https://eddy.boomdrive.dev` answering with the site, comes after the landing of step 6, never after that of step 5.
 

@@ -30,5 +30,5 @@ Each tool's site is served at a name of its own under `boomdrive.dev`, from a Cl
 - New: `.config/timber.toml`, `site/wrangler.jsonc`, the three workflows, `check-release.sh` and its cases, `site/scripts/links.mjs` and its test.
 - Changed: `.config/sluice.toml`, `.prototools`, `devenv.nix`, the moon projects `root` and `site`, the site's configuration, packages and pages, `README.md`, `site/README.md` and `CLAUDE.md`.
 - Gone: the Pages workflow, its check and its cases.
-- eddy's gate gains a build, and eddy uses GitHub's machine for it. The person approves this way before the build of this change starts.
+- eddy's gate gains a build, and eddy uses GitHub's machine for it. The person approved this way on 2026-12-25.
 - What must stand outside this change, before and after the bolt goes to main, is in `design.md`, Migration Plan.
