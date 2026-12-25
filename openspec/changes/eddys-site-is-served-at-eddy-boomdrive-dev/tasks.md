@@ -4,7 +4,7 @@ Each check runs as written from the worktree's root, one at a time, and waits wh
 
 ## 1. One pin of bun, and the end of the Pages workflow
 
-- [ ] 1.1 `.github/workflows/pages.yml`, `check-pages.sh` and `check-pages-cases.sh` are gone, and `moon.yml` has no task `pages` or `pages-cases`. `.prototools` pins `bun = "1.4.2"` beside moon, and its comment says that the devenv shell and the pool read it. `devenv.nix` reads `.prototools` with `lib.importTOML`, asserts `pkgs.bun.version` equal to that pin, and names no version of bun itself; `activate` takes `~/.bun/bin` off `PATH`, as headwater's does, so no global package shadows a pinned tool (design, Decision 2). Verify: `sluice exec main -- moon run root:format` passes, which evaluates the shell through the assert, and `devenv shell -- bun --version` prints `1.4.2`.
+- [x] 1.1 `.github/workflows/pages.yml`, `check-pages.sh` and `check-pages-cases.sh` are gone, and `moon.yml` has no task `pages` or `pages-cases`. `.prototools` pins `bun = "1.4.2"` beside moon, and its comment says that the devenv shell and the pool read it. `devenv.nix` reads `.prototools` with `lib.importTOML`, asserts `pkgs.bun.version` equal to that pin, and names no version of bun itself; `activate` takes `~/.bun/bin` off `PATH`, as headwater's does, so no global package shadows a pinned tool (design, Decision 2). Verify: `sluice exec main -- moon run root:format` passes, which evaluates the shell through the assert, and `devenv shell -- bun --version` prints `1.4.2`.
 
 ## 2. The site at the root of its own name
 
