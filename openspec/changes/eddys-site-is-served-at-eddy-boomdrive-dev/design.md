@@ -14,7 +14,7 @@ What was read and tried on 2026-12-25:
 
 - timber v0.37.0 knows no `setup` on a component, and its publish refuses an output whose task no verdict names. So a check builds the archive.
 - `moon run site:build` under `sluice exec` fails today: `bun run` runs `node` by a shim that it writes outside what the sandbox lets it write. `bun scripts/diagrams.mjs`, then `bun ./node_modules/astro/bin/astro.mjs build`, builds every page there.
-- `timber init actions` reads the policy at main's landed head. In a scratch repository whose main holds the policy, and no `.config/sluice.toml`, it writes the workflow. With `sluice.toml` there it refuses, since sluice has no record of that landing.
+- `boomdrivedev/timber-action@v1` installs timber 0.24. A newer timber's `timber init actions` writes credential lines that this action refuses, and then the publish stops (boomdrive-ops).
 - sluice reads a branch's gate from the branch's current revision, never from the candidate (`a-branchs-gate-is-read-from-its-current-revision@53ce3bf5686b`).
 
 ## Goals / Non-Goals
@@ -68,17 +68,16 @@ What `check-pages.sh` guarded, a build with the pinned bun, holds this way: `.pr
 
 The archive is `eddy-site.tar.gz`, and the installation names it with `archive`. The drive's repositories publish files under one space of names, and GitHub refused another tool's `site.tar.gz` because a repository held that name already. The Worker is `eddy-site`. Its one route is the custom domain `eddy.boomdrive.dev`, and `assets.not_found_handling` is `404-page`. Wrangler is a development dependency at headwater's version, `4.176.0`.
 
-### 4. timber and sluice write the workflows, and three lines are by hand
+### 4. sluice writes the pool's workflows, and `timber.yml` is written by hand
 
-`sluice init actions` writes `sluice.yml` and `sluice-pr.yml` in the working copy, at the commit that the pool's `action` names. They name no environment and no secret of sluice's.
+`sluice init actions` writes `sluice.yml` and `sluice-pr.yml` in the working copy, at the commit that the pool's `action` names. They name no environment and no secret of sluice's. Two things in the job `checks` of `sluice.yml` are by hand, as in the example:
 
-`timber init actions` needs a landed policy, so it runs in a scratch repository: a commit on main that holds `.config/timber.toml` alone, then a clone of that repository, in which the command runs. The file is copied into the tree.
+- `packages: write`;
+- between sluice's two lines, the step `boomdrivedev/timber-action/push@v1`, which runs where the checks left a checkout, whatever they came to.
 
-By hand, as in the example:
+`timber.yml` is a copy of headwater's at main `b08ce81a3`, without the line `headwater-releases` and the comment on it, since eddy makes no GitHub release. It keeps `uses: boomdrivedev/timber-action@v1`, the input `registry`, and `credentials` with the one line `${{ secrets.TIMBER_CREDENTIALS }}`. Its head comment says that the file is written by hand and that no one runs `timber init actions` here, and why. `root:release` holds its form, and no check compares it with what `timber init actions` writes.
 
-- in `timber.yml`, the input `registry: ${{ vars.TIMBER_REGISTRY }}`, which this major of timber's action requires and timber does not write;
-- in the job `checks` of `sluice.yml`, `packages: write`;
-- in the same job, between sluice's two lines, the step `boomdrivedev/timber-action/push@v1`, which runs where the checks left a checkout, whatever they came to.
+- Not taken: `timber init actions`. The timber on a host is newer than the one that the action installs, and the file that it writes stops the publish.
 
 ### 5. One check reads the declaration, in the static layer
 
