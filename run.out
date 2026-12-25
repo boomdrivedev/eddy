@@ -1,0 +1,30 @@
+▮▮▮▮ root:commits (007ba56b)
+▮▮▮▮ site:install (d32a3807)
+▮▮▮▮ root:format (018f916e)
+   site:format | Checked 10 files in 20ms. No fixes applied.
+▮▮▮▮ site:format (cached, 2ms, bee351aa)
+▮▮▮▮ root:openspec (7ea643c2)
+  root:commits | [32;1mINFO [0m [1m[90mgit_cliff[39m[0m > Using configuration from: /Users/chuck/.local/share/boomdrive/repositories/boomdrivedev/eddy/eddy.git/sluice/.places/sluice+2Ftry+2Fbolt+2Feddys-site-is-served-from-cloudflare+2F1/cliff.toml
+▮▮▮▮ root:commits (59ms, 007ba56b)
+▮▮▮▮ root:release (c57b36e1)
+ root:openspec | specs: 2, each valid under openspec validate --strict
+ root:openspec | changes: 0 open, each valid under openspec validate --strict and archiving to specs that pass it
+▮▮▮▮ root:openspec (420ms, 7ea643c2)
+     site:lint | Checked 13 files in 24ms. No fixes applied.
+▮▮▮▮ site:lint (cached, b2f53878)
+  root:release | release: .config/timber.toml declares the site alone, eddy-site.tar.gz by site:release, over the files it is built from, signed by timber.yml and sluice.yml on main; live follows beta to the Worker eddy-site at eddy.boomdrive.dev; the pool forge builds it for main and bolt/*, and the hosts run every other check; the workflows are timber's one and the pool's two; one bun builds the site; and no job or task runs Vale, and no tracked file names an old address
+▮▮▮▮ root:release (472ms, c57b36e1)
+   root:format | traversed 121 files
+   root:format | emitted 37 files for processing
+   root:format | formatted 37 files (0 changed) in 1.055s
+▮▮▮▮ root:format (1s 188ms, 018f916e)
+  site:install | /nix/store/5xfk6xkjqfn4cfn47ckm383g81lsfhca-bash-interactive-5.3p15/bin/bash: line 1: node: command not found
+  site:install | 
+  site:install | error: postinstall script from "workerd" exited with 127
+  site:install | bun install v1.4.2 (744846f84)
+▮▮▮▮ site:install (11s 728ms, d32a3807)
+▮▮▮▮ site:typecheck (skipped)
+
+Tasks: 6 completed (2 cached), 1 failed, 1 skipped
+ Time: 11s 750ms
+

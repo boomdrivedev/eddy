@@ -1,0 +1,6 @@
+--- stdout ---
+bun install v1.4.2 (744846f84)
+--- stderr ---
+/nix/store/5xfk6xkjqfn4cfn47ckm383g81lsfhca-bash-interactive-5.3p15/bin/bash: line 1: node: command not found
+
+error: postinstall script from "workerd" exited with 127
