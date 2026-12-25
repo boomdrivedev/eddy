@@ -3,14 +3,15 @@ schema: spec-driven
 context: |
   eddy lists and fetches recorded meetings across meeting services, one
   part per service, and keeps each transcript whole for a session to read
-  later. It is designed, not built: the repository holds the site (site/)
-  and the diagrams it draws (docs/diagrams/).
+  later. It is designed, not built: the repository holds the site
+  (site/), its release (.config/timber.toml) and the diagrams it draws
+  (docs/diagrams/).
 
-  The design is design/capture/design.md in agentplot/blueprints, the
+  The design is design/capture/design.md in boomdrivedev/blueprints, the
   section "Meetings: eddy", with the order of work in plan.md beside it
-  (steps E1 and E2). eddy's own statement of invariants will be
-  design/eddy/requirements.md there; once it lands, this repository cites
-  its clauses by number and never restates them. Where this repository
+  (steps E1 and E2). eddy's own statement of invariants is
+  design/eddy/requirements.md there: this repository cites its clauses by
+  number and never restates them. Where this repository
   and the design disagree, the design wins: a part of it that no longer
   holds changes there first, never worked around here.
 
@@ -21,9 +22,11 @@ context: |
   task tagged with its layer; CLAUDE.md names the layers. sluice gates
   every merge into a bolt and onto main on the tasks tagged check-static,
   each project's format, lint and typecheck, and check-openspec, the
-  specs and the open changes, for the projects a candidate affects: no
-  test runs in a gate, and the layer check-fast is run by hand. The gate runs in a sandbox that reaches nothing past the
-  host, so no gated task installs or fetches anything.
+  specs and the open changes, for the projects a candidate affects, on
+  the hosts, in a sandbox that reaches nothing past the host, so none of
+  them installs or fetches anything. The gates require site:release too,
+  which the pool runs on GitHub's linux-x64 to build the site's archive.
+  No test runs in a gate, and the layer check-fast is run by hand.
 
   Commits: stage by pathspec and commit the paths you wrote, git add
   <paths>, then git commit -m "<subject>" -- <paths>; never -a, never
@@ -35,7 +38,7 @@ rules:
     - "A spec changes only through a delta in the change that builds it, and each scenario is one a moon task proves. A scenario no existing check proves is a check this change adds, in its tasks; never a step done by hand."
     - "Before you commit a change's specs, run `sluice exec main -- check-openspec` and fix each requirement that it refuses. A requirement, as the archive writes it, holds 500 characters or less."
   design:
-    - "Name each clause of the design in agentplot/blueprints that this design relies on, by its number once design/eddy/requirements.md has landed. Where the design departs from one, name it and say why."
+    - "Name each clause of the design in boomdrivedev/blueprints that this design relies on, by its number in design/eddy/requirements.md. Where the design departs from one, name it and say why."
   tasks:
     - "Each task says what must be true and names the moon task that proves it, run as `devenv shell -- moon run <project>:<task>`. No task is a step done by hand, a deploy or work after the landing."
     - "A task that edits a spec names `check-openspec`, run through sluice (`sluice exec main -- check-openspec`), as its check."
@@ -47,5 +50,5 @@ operations:
   apply:
     guidance:
       - "Tick a task only once the check it names passes, run as the task names it."
-      - "Where a task leaves a detail open, decide it the way a careful engineer would from the design in agentplot/blueprints, openspec/specs, CLAUDE.md and the code, in that order, and name each choice in your summary. An open detail is not a reason to pause."
+      - "Where a task leaves a detail open, decide it the way a careful engineer would from the design in boomdrivedev/blueprints, openspec/specs, CLAUDE.md and the code, in that order, and name each choice in your summary. An open detail is not a reason to pause."
       - "Pause only when the same check still fails after two attempts, or when passing would mean changing the design or a spec under openspec/specs that the task does not tell you to change."

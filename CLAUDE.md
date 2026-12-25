@@ -6,16 +6,16 @@ later. It is designed, not built.
 
 ## The design
 
-The design is `design/capture/design.md` in agentplot/blueprints, the
+The design is `design/capture/design.md` in boomdrivedev/blueprints, the
 section "Meetings: eddy", with the order of work in `plan.md` beside it
-(steps E1 and E2). The design book is
-https://agentplot.github.io/blueprints/eddy/. eddy's own statement of
-invariants will be `design/eddy/requirements.md` there; once it lands,
-this repository cites its clauses by number and never restates them.
+(steps E1 and E2). eddy's own statement of invariants is
+`design/eddy/requirements.md` there: this repository cites its clauses by
+number and never restates them.
 
 The rules (`docs/architecture/`), the decisions (`docs/adr/`) and the
-code follow the statement. Until then this repository holds the site
-(`site/`) and the diagrams it draws (`docs/diagrams/`).
+code follow the statement. Today this repository holds the site
+(`site/`), its release (`.config/timber.toml`) and the diagrams it draws
+(`docs/diagrams/`).
 
 ## Specs
 
@@ -28,29 +28,40 @@ holds for a fix or a chore too. Never edit a spec file directly.
 
 Every tool runs through the shell, one command at a time:
 `devenv shell -- <command>`. moon runs the checks, tagged by layer
-(`.moon/workspace.yml`). `.config/sluice.toml` requires `#check-static`
-and `#check-openspec` of main and every `bolt/*`, for the projects a
-candidate affects, in a sandbox that reaches nothing past the host: no
-test runs in a gate (the user, 2026-12-03). The layer `check-fast` is for
-agents and people to run by hand:
+(`.moon/workspace.yml`). `.config/sluice.toml` requires `#check-static`,
+`#check-openspec` and `site:release` of main and every `bolt/*`, for the
+projects a candidate affects. The pool `forge` runs `site:release` alone,
+on GitHub's `linux-x64`. Every other check runs on the hosts, in a sandbox
+that reaches nothing past the host. No test runs in a gate (the user,
+2026-12-03). The layer `check-fast` is for agents and people to run by
+hand:
 
 | tag | what | who requires it |
 |---|---|---|
-| `check-static` | the site's format and lint (Biome) and typecheck (astro check); the root's format (treefmt), the commits' messages (git-cliff, `cliff.toml`), and the Pages workflow against the shell's pin and the site's tasks (`check-pages.sh`) | main and `bolt/*` |
+| `check-static` | the site's format and lint (Biome) and typecheck (astro check); the root's format (treefmt), the commits' messages (git-cliff, `cliff.toml`), and what the tree declares of the site's release, `root:release` (`check-release.sh`) | main and `bolt/*` |
 | `check-openspec` | the root's specs and open changes, each change validated as it would archive (`check-openspec`, plugin-openspec's program, pinned in `devenv.yaml`) | main and `bolt/*` |
-| `check-fast` | all of `check-static`, and the cases of the Pages check (`check-pages-cases.sh`) | no gate |
+| none: `site:release` | the site's archive, `eddy-site.tar.gz`: the build, the check of its links, and the pack | main and `bolt/*`, on the pool |
+| `check-fast` | all of `check-static`, the cases of `root:release` (`check-release-cases.sh`), and the built pages' links (`site:links`) and that check's test (`site:links-test`) | no gate |
 
 The projects are `site` and `root`. The site's packages are installed
 with no network, from bun's cache as the devenv shell fetched it
-(`site/scripts/install.sh`), so `site:install` runs in the gate. The
-site's build (`moon run site:build`) is the Pages workflow's and gates
-nothing. The Pages workflow runs `site:build`'s command with bun at the
-shell's pin and no Nix, which `root:pages` holds in the gate. No job or
-task runs Vale: a writer runs it from the shell as
-`devenv shell -- prose` (`no-task-reads-markdown`).
+(`site/scripts/install.sh`), so `site:install` runs in the gate.
+`site:build` builds the pages on a host and gates nothing; `site:release`
+runs the same scripts with an install from the registry, so no host runs
+it. bun has one pin, in `.prototools`, which the devenv shell and the
+pool both read. No job or task runs Vale: a writer runs it from the shell
+as `devenv shell -- prose` (`no-task-reads-markdown`). For the same
+reason no task reads a README or this file, so whoever writes one keeps
+the family's old addresses, at GitHub's own domain for sites, out of it.
 `devenv shell -- moon run :#check-static :#check-openspec` runs what the
-gate requires, and `sluice exec main -- moon run <project>:<task>` runs a
-task under sluice's bound on this host.
+gate requires of a host, and `sluice exec main -- moon run
+<project>:<task>` runs a task under sluice's bound on this host.
+
+timber publishes the site and deploys it to the Worker `eddy-site` at
+https://eddy.boomdrive.dev (`.config/timber.toml`, `site/wrangler.jsonc`).
+`sluice init actions` writes `sluice.yml` and `sluice-pr.yml`, but for the
+push to timber's store. `timber.yml` is written by hand: nobody runs
+`timber init actions` here.
 
 flume launches eddy's work (`.config/flume.toml`): plain git worktrees,
 OpenSpec changes, landed through sluice.
