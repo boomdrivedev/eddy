@@ -1,10 +1,10 @@
 # Verify
 
-The verify stage checked `change/eddys-site-is-served-at-eddy-boomdrive-dev` at `160aa08` against `bolt/eddys-site-is-served-from-cloudflare` at `f2f0aa5`, on 2026-12-25. The bolt's checks pass, OpenSpec finds every task done and the change valid, and the work meets each requirement of the specs `site-release` and `site-links`. Nothing found sends the change back. The findings that wait for someone are under "Findings".
+The verify stage checked `change/eddys-site-is-served-at-eddy-boomdrive-dev` at `0919373` against `bolt/eddys-site-is-served-from-cloudflare` at `f2f0aa5`, on 2026-12-25. The bolt's checks pass, OpenSpec finds every task done and the change valid, and the work meets each requirement of the specs `site-release` and `site-links`. Nothing found sends the change back. The findings that wait for someone are under "Findings".
 
 ## The bolt's checks
 
-`sluice exec bolt/eddys-site-is-served-from-cloudflare` ran once and exited 0. It recorded 7 results for `160aa08`.
+`sluice exec bolt/eddys-site-is-served-from-cloudflare` ran once and exited 0. It recorded 7 results for `0919373`.
 
 | task | outcome |
 |---|---|
@@ -19,16 +19,23 @@ The verify stage checked `change/eddys-site-is-served-at-eddy-boomdrive-dev` at 
 
 ## OpenSpec
 
-- `openspec instructions apply --change eddys-site-is-served-at-eddy-boomdrive-dev --json` reports `all_done`, 16 of 16 tasks.
+- `openspec instructions apply --change eddys-site-is-served-at-eddy-boomdrive-dev --json` reports `all_done`, 17 of 17 tasks.
 - `openspec validate eddys-site-is-served-at-eddy-boomdrive-dev --strict` says that the change is valid.
+
+## The install that runs no package's script
+
+In the gate, `site:install` found its packages installed already and changed nothing, so that run does not show task 2.7. A copy of the tracked files with no `node_modules` does. In sluice's sandbox, with no `node` on `PATH`, `site/scripts/install.sh` installed 447 packages, wrangler among them. In that copy the type check then gave 0 errors, and the site's build made 6 pages.
 
 ## The specs against the work
 
 - **The tree as it lands.** `root:release` passed in the gate, which is that scenario of each requirement of `site-release` and of the tracked files in `site-links`.
-- **The broken copies.** `check-release-cases.sh` was read against the scenarios, and has a case for each break that they name. This stage did not run `root:release-cases` or `site:links-test`: neither is in the gate, and the apply stage ticked their tasks on their pass. It planted breaks of its own instead, below.
-- **The built pages.** `links.mjs` ran on the build that the apply stage left, which is newer than every file that a page is built from: 6 pages, each canonical under `https://eddy.boomdrive.dev/`, none with a link under `/eddy` or to an old address.
+- **The broken copies.** `check-release-cases.sh` and `links.test.mjs` were read against the scenarios, and have a case for each break that they name. This stage did not run `root:release-cases` or `site:links-test`: neither is in the gate, and the apply stage ticked their tasks on their pass.
+- **The built pages.** `links.mjs` passed on the 6 pages of the fresh build above: each is canonical under `https://eddy.boomdrive.dev/`, and none has a link under `/eddy` or to an old address.
 - **`site-pages`.** `pages.yml`, its check, its cases and their tasks are gone.
-- **`timber.yml`** differs from headwater's at `b08ce81a3` by the head comment and the line `headwater-releases` alone.
+
+## What the sections below rest on
+
+An earlier verify wrote them, at `160aa08`, and this one did not repeat their work. Since then, outside `openspec/`, only `site/scripts/install.sh` and `CLAUDE.md` changed. `site:release` does not run that script: it has an install of its own. That verify also found that `timber.yml` differs from headwater's at `b08ce81a3` by the head comment and the line `headwater-releases` alone.
 
 ## The pool's first run, against headwater's main (`686cadb1`)
 
