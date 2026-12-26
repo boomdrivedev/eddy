@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 8,
+  "branch": "main",
+  "head": "bd91337d614b1c5bae737ef1a8bfba9aa2ab4fb6",
+  "from": {
+    "agent": "bolt/eddys-checks-of-specs-and-format",
+    "worktree": "pull/4",
+    "head": "bolt/eddys-checks-of-specs-and-format"
+  },
+  "submitted": "2026-12-22T17:03:36Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "3109f6c83634804d54496331d779cffbbecf4f4b",
+    "on": "4de07dc7f4c0dce5d41488af70a3e825f17d8146",
+    "submissions": [
+      8
+    ]
+  },
+  "result": "passed",
+  "landed_as": "f2f0aa5d33b80a336e7788124e64b13e6f83accb",
+  "subject": "bolt/eddys-checks-of-specs-and-format",
+  "under_test_ms": 27000,
+  "span": "00-34e6772747e46ab3b68f73712cf8327b-8e73e9eb3a4c4deb-01"
+}

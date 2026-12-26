@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 6,
+  "branch": "main",
+  "head": "d30683f7fab642f518a0557dd1959b5e2a875236",
+  "from": {
+    "agent": "bolt/eddys-tree-holds-no-dead-tooling",
+    "worktree": "pull/3",
+    "head": "bolt/eddys-tree-holds-no-dead-tooling"
+  },
+  "submitted": "2026-12-22T08:28:24Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "8ee9623e9a18c4f4be36ec443f3ee690658ada60",
+    "on": "3f2e7f5f654529b039689cb509a0c60937c1ef13",
+    "submissions": [
+      6
+    ]
+  },
+  "result": "passed",
+  "landed_as": "4de07dc7f4c0dce5d41488af70a3e825f17d8146",
+  "subject": "bolt/eddys-tree-holds-no-dead-tooling",
+  "under_test_ms": 87000,
+  "span": "00-ef59db7d0192342dd89fe7f607a8de6c-34828bc7a5083df2-01"
+}
