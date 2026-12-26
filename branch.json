@@ -1,0 +1,18 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/eddys-site-is-served-from-cloudflare",
+  "log": "sluice/log@1",
+  "base": "d7836b8279853ce3c48231524b1889fef85dc31e",
+  "verified": false,
+  "window": 2,
+  "next_place": 3,
+  "next_candidate": 3,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "d7836b8279853ce3c48231524b1889fef85dc31e",
+  "made_from": "main",
+  "kept": "2026-12-26T02:44:58Z"
+}

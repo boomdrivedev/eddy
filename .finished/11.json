@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 11,
+  "branch": "bolt/eddys-site-is-served-from-cloudflare",
+  "head": "fa3b08b7db640e4c443efa02e2750cc03f1ef53a",
+  "from": {
+    "agent": "change/eddys-site-is-served-at-eddy-boomdrive-dev",
+    "worktree": "change/eddys-site-is-served-at-eddy-boomdrive-dev",
+    "path": "/Users/chuck/.local/share/flume/places/760754ffbd69/change--eddys-site-is-served-at-eddy-boomdrive-dev",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-26T02:44:04Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 2,
+  "state": "landed",
+  "tested": {
+    "combination": "9a90ccbe464487b3496486c94784b4ad240303b2",
+    "on": "f2f0aa5d33b80a336e7788124e64b13e6f83accb",
+    "submissions": [
+      11
+    ]
+  },
+  "result": "passed",
+  "landed_as": "d7836b8279853ce3c48231524b1889fef85dc31e",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 42000,
+  "span": "00-533449b0cce8553f36d46ccbba9f95a9-cae6cdedb8c534cd-01"
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 9,
+  "branch": "bolt/eddys-site-is-served-from-cloudflare",
+  "head": "1423331e08898d1c8f8fe305344a7ea31bb04a12",
+  "from": {
+    "agent": "change/eddys-site-is-served-at-eddy-boomdrive-dev",
+    "worktree": "change/eddys-site-is-served-at-eddy-boomdrive-dev",
+    "path": "/Users/chuck/.local/share/flume/places/760754ffbd69/change--eddys-site-is-served-at-eddy-boomdrive-dev",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-25T18:55:21Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "withdrawn",
+  "tested": {
+    "combination": "ed70a806d0d22839457df7b8ff9fe55618926072",
+    "on": "f2f0aa5d33b80a336e7788124e64b13e6f83accb",
+    "submissions": [
+      9
+    ]
+  },
+  "result": "failed",
+  "failed": [
+    {
+      "task": "site:install",
+      "hash": "d32a3807ffc855a7ab3d4a0c239c91b046b27c286b0db0d76cb4de908266c4c9",
+      "log": "/Users/chuck/.local/share/boomdrive/repositories/boomdrivedev/eddy/eddy.git/sluice-remote/origin/.logs/bolt/eddys-site-is-served-from-cloudflare/c1/site:install.log"
+    },
+    {
+      "task": "site:typecheck",
+      "failed_by": [
+        "site:install"
+      ]
+    }
+  ],
+  "run_logs": [
+    {
+      "log": "/Users/chuck/.local/share/boomdrive/repositories/boomdrivedev/eddy/eddy.git/sluice-remote/origin/.logs/bolt/eddys-site-is-served-from-cloudflare/c1/run.out"
+    }
+  ],
+  "withdrawn": {
+    "by": "resubmission",
+    "at": "2026-12-26T02:44:04Z"
+  },
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 51000,
+  "span": "00-d0e0c940c2c7688350e8cb5101083d07-89caa6ab0fac3532-01",
+  "sent_back": {
+    "name": "blamed",
+    "at": "2026-12-25T18:56:00Z"
+  }
+}
