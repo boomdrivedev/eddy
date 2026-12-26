@@ -24,6 +24,19 @@ a delta spec, and tasks, validated with `openspec validate --strict`
 and archived with `openspec archive`, so the spec reconciles. This
 holds for a fix or a chore too. Never edit a spec file directly.
 
+## Builds are the scarce thing
+
+When to run the checks:
+
+- Not after each edit. Finish a piece that can work, then check it once.
+- Before you commit the piece:
+  `sluice exec main -- moon run :lint --affected`. It runs only what
+  your uncommitted edits touch. After a commit it finds nothing, so
+  then add `--base origin/main`.
+- Then submit. The merge runs no tests here while the tool is being
+  shaped.
+- Don't write tests to hold a shape that may still change.
+
 ## Checks
 
 Every tool runs through the shell, one command at a time:
