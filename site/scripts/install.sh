@@ -5,7 +5,9 @@
 # EDDY_SITE_PACKAGES (devenv.nix). The store keeps it read-only, and bun
 # copies a folder's mode with it, so a package that holds a nested
 # node_modules could not take one: bun reads a writable copy, in a scratch
-# folder removed after. boom's site/scripts/install.sh is the pattern this
+# folder removed after. No package's install script runs: workerd's, which
+# wrangler brings, wants a node that the gate's sandbox has not, and the
+# type check needs none. boom's site/scripts/install.sh is the pattern this
 # one copies.
 set -eu
 
@@ -18,4 +20,4 @@ scratch=$(mktemp -d "${TMPDIR:-/tmp}/site-install.XXXXXX")
 trap 'chmod -R u+w "$scratch" && rm -rf "$scratch"' EXIT
 cp -R "$EDDY_SITE_PACKAGES" "$scratch/cache"
 chmod -R u+w "$scratch/cache"
-bun install --frozen-lockfile --offline --cache-dir "$scratch/cache"
+bun install --frozen-lockfile --offline --ignore-scripts --cache-dir "$scratch/cache"
