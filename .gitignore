@@ -14,3 +14,4 @@ devenv.local.nix
 /site/dist/
 /site/.astro/
 /site/src/generated/
+/site/eddy-site.tar.gz

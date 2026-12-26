@@ -1,0 +1,16 @@
+// The Worker that serves eddy's site at eddy.boomdrive.dev. timber deploys
+// it, from each version of the component `site` that beta takes: the files
+// of eddy-site.tar.gz as its static assets, which the deploy names, with no
+// script. Cloudflare writes the custom domain's record and certificate as
+// the Worker deploys
+// (boomdrives-own-sites-deploy-to-cloudflare-workers-through-timber@239a34727949,
+// each-tools-site-is-served-at-its-own-name-under-boomdrive-dev@bb6f8621e541).
+// It names no account: the credential of the installation `live` reaches the
+// account that holds boomdrive.dev.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "eddy-site",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "eddy.boomdrive.dev", "custom_domain": true }],
+  "assets": { "not_found_handling": "404-page" }
+}

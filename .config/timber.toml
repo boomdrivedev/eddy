@@ -1,0 +1,47 @@
+# The site is eddy's one component. The pool of .config/sluice.toml builds its
+# archive, so the component names no setup. The file is named for eddy, since
+# the drive's repositories share one name space in the registry. The paths are
+# what the archive is built from (root:release holds them to site:release).
+[[component]]
+name = "site"
+outputs = ["eddy-site.tar.gz"]
+paths = ["site/**", "docs/diagrams/diagrams.py", ".moon/**", ".prototools"]
+prefix = "site-v"
+projections = { "eddy-site.tar.gz" = "file" }
+
+[version]
+features_always_bump_minor = true
+breaking_always_bump_major = false
+
+[build.outputs."eddy-site.tar.gz"]
+task = "site:release"
+
+[signers.forge]
+workflow = "https://github.com/boomdrivedev/eddy/.github/workflows/sluice.yml@refs/heads/main"
+kinds = ["verdict"]
+checks = ["site:release"]
+
+[signers.main]
+workflow = "https://github.com/boomdrivedev/eddy/.github/workflows/timber.yml@refs/heads/main"
+kinds = ["provenance", "promotion"]
+
+[acceptance]
+require = [
+  { kind = "provenance", signers = [
+    "main",
+  ] },
+  { kind = "verdict", check = "site:release", signers = [
+    "forge",
+  ] },
+]
+
+[installations.site.live]
+channel = "beta"
+runs = { ci = "github-actions" }
+setup = "proto"
+
+[installations.site.live.target.cloudflare_workers]
+folder = "site"
+# timber looks for site.tar.gz, the component's name, unless this names the file.
+archive = "eddy-site.tar.gz"
+credentials = { CLOUDFLARE_API_TOKEN = "cloudflare-sites" }

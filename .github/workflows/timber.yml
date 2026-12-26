@@ -1,0 +1,44 @@
+# Written by hand, and no one runs `timber init actions` here: the timber on
+# a host is newer than the one that timber-action installs, and the file it
+# writes has credential lines that the action refuses, so the publish stops.
+# A push of main and the cloud's dispatch each run this one job, whose one
+# step is timber's action
+# (every-merge-and-each-deploy-runs-one-timber-workflow). The step reads
+# each credential from the secret TIMBER_CREDENTIALS of the installation's
+# environment. contents: write is what a publish pushes the version's tag
+# with. root:release holds this form.
+name: timber
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      drive: {required: true}
+      component: {}
+      environment: {}
+      channel: {}
+      after: {}
+      machine: {}
+permissions: {}
+jobs:
+  timber:
+    runs-on: ${{ inputs.machine || 'ubuntu-latest' }}
+    environment:
+      name: ${{ inputs.environment }}
+      deployment: false
+    concurrency:
+      group: timber-${{ inputs.environment || inputs.after || (github.event_name == 'delete' && format('refs/heads/{0}', github.event.ref)) || github.ref }}-${{ inputs.channel }}-${{ inputs.component }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      deployments: write
+      id-token: write
+      packages: write
+    steps:
+      - uses: boomdrivedev/timber-action@v1
+        with:
+          # Not written by timber; it goes when timber learns the registry from the cloud.
+          registry: ${{ vars.TIMBER_REGISTRY }}
+          drive: ${{ vars.TIMBER_DRIVE }}
+          credentials: |
+            ${{ secrets.TIMBER_CREDENTIALS }}

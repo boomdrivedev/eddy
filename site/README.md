@@ -1,19 +1,26 @@
 # The site
 
-eddy's site at https://agentplot.github.io/eddy, an
+eddy's site at https://eddy.boomdrive.dev, an
 [Astro](https://astro.build) site with
-[Starlight](https://starlight.astro.build), published by
-`.github/workflows/pages.yml` on every push to `main` that touches
-`site/` or the diagrams.
+[Starlight](https://starlight.astro.build). The pool on GitHub's machine
+builds its archive, `eddy-site.tar.gz`, by `site:release` for each
+landing that changes the site. timber publishes the archive as a version
+and deploys each version that the channel `beta` takes to the Worker
+`eddy-site` (`.config/timber.toml`, `wrangler.jsonc`).
 
 ```sh
+devenv shell -- moon run site:build # dist/, with every internal link checked
+devenv shell -- moon run site:links # the same, and each address in dist/
 cd site
 bun install            # the pinned dependencies, from bun.lock
-bun run dev            # http://localhost:4321/eddy/
-bun run --bun build    # dist/, with every internal link checked
+bun run dev            # http://localhost:4321/
 bun run shots -- <dir> # every page at 1280 and 390, light and dark, from a
                        # running preview (scripts/shots.mjs)
 ```
+
+`site:links` refuses a page that links an old address of the family's
+sites. It reads the built pages, and no task reads this file, `README.md`
+or `CLAUDE.md`, so whoever writes them keeps the old addresses out.
 
 [Vale](https://vale.sh) checks the prose from the repository root, with
 the rules in `styles/Eddy` and the settings in `.vale.ini`:
@@ -34,9 +41,9 @@ the rules in `styles/Eddy` and the settings in `.vale.ini`:
 
 ## The look and the diagrams
 
-The theme comes from GitHub at a tag:
-`"@agentplot/site-theme": "github:boomdrivedev/site-theme#v0.1.3"` in
-`package.json`.
+The theme comes from GitHub at a commit:
+`"@agentplot/site-theme": "github:boomdrivedev/site-theme#f60b55b45709e058a533341c6c2b7f83c9c0ea6d"`
+in `package.json`.
 
 | file | what |
 |---|---|
