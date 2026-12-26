@@ -29,6 +29,7 @@ tasks:
       - '!/site/dist/**'
       - '!/site/.astro/**'
       - '!/site/src/generated/**'
+      - '!/site/eddy-site.tar.gz'
       - '/devenv.nix'
       - '/devenv.lock'
     tags: [check-fast, check-static]
@@ -40,15 +41,49 @@ tasks:
     inputs: ['/cliff.toml', '/devenv.nix', '/devenv.lock']
     tags: [check-fast, check-static]
     options: {runFromWorkspaceRoot: true, cache: false}
-  # pages.yml against devenv.nix's bun and the site's tasks.
-  pages:
-    command: 'sh check-pages.sh'
-    inputs: ['/check-pages.sh', '/.github/workflows/pages.yml', '/devenv.nix', '/site/moon.yml', '/devenv.lock']
+  # What the tree declares of the site's release, against the spec
+  # site-release, and its tracked files against site-links' old addresses. It
+  # reads every tracked file but Markdown, so its inputs are root:format's.
+  release:
+    command: 'sh check-release.sh'
+    inputs:
+      - '/**/*'
+      - '!/**/.devenv/**'
+      - '!/**/.devenv.flake.nix'
+      - '!/**/devenv.local.nix'
+      - '!/**/.pre-commit-config.yaml'
+      - '!/**/.moon/cache/**'
+      - '!/result'
+      - '!/result/**'
+      - '!/**/.DS_Store'
+      - '!/site/node_modules/**'
+      - '!/site/dist/**'
+      - '!/site/.astro/**'
+      - '!/site/src/generated/**'
+      - '!/site/eddy-site.tar.gz'
+      - '/devenv.nix'
+      - '/devenv.lock'
     tags: [check-fast, check-static]
     options: {runFromWorkspaceRoot: true}
-  pages-cases:
-    command: 'sh check-pages-cases.sh'
-    inputs: ['/check-pages.sh', '/check-pages-cases.sh', '/.github/workflows/pages.yml', '/devenv.nix', '/site/moon.yml', '/devenv.lock']
+  release-cases:
+    command: 'sh check-release-cases.sh'
+    inputs:
+      - '/**/*'
+      - '!/**/.devenv/**'
+      - '!/**/.devenv.flake.nix'
+      - '!/**/devenv.local.nix'
+      - '!/**/.pre-commit-config.yaml'
+      - '!/**/.moon/cache/**'
+      - '!/result'
+      - '!/result/**'
+      - '!/**/.DS_Store'
+      - '!/site/node_modules/**'
+      - '!/site/dist/**'
+      - '!/site/.astro/**'
+      - '!/site/src/generated/**'
+      - '!/site/eddy-site.tar.gz'
+      - '/devenv.nix'
+      - '/devenv.lock'
     tags: [check-fast]
     options: {runFromWorkspaceRoot: true}
   # The specs and each open change, by the program that plugin-openspec gives

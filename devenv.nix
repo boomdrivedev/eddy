@@ -58,15 +58,21 @@ let
     };
   };
 
+  pins = lib.importTOML ./.prototools;
+
   # In the git common dir, so every worktree shares one proto home. moon puts
   # $PROTO_HOME/bin on every task's PATH, so it is never the user's own.
   protoHome = ''
     PROTO_HOME="$(${lib.getExe pkgs.git} rev-parse --path-format=absolute --git-common-dir)/proto"
     export PROTO_HOME
   '';
+  # proto's bun puts ~/.bun/bin on PATH, whose global packages would shadow the
+  # pinned tools, so it is dropped again.
   activate = ''
     ${protoHome}
     eval "$(${proto}/bin/proto activate bash --export --no-bin --config-mode upwards 2>/dev/null)"
+    PATH="$(printf '%s' "$PATH" | ${pkgs.gawk}/bin/awk -v RS=: -v ORS=: -v off="$HOME/.bun/bin" '$0 != off' | ${pkgs.gnused}/bin/sed 's/:$//')"
+    export PATH
   '';
 
   # nixpkgs trails Vale. To bump: the version, and the four hashes from the
@@ -102,10 +108,10 @@ let
     installPhase = "install -Dm755 vale $out/bin/vale";
   };
 
-  # A devenv.lock whose bun moves fails to evaluate here. root:pages holds
-  # pages.yml's bun-version to this one.
+  # The one pin of bun is .prototools': a devenv.lock whose bun differs fails
+  # to evaluate here.
   bun =
-    assert pkgs.bun.version == "1.4.2";
+    assert pkgs.bun.version == pins.bun;
     pkgs.bun;
 
   # To bump: the version, then each hash from the mismatch the build reports.

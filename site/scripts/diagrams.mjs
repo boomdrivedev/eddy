@@ -1,7 +1,7 @@
 // Writes the site's copies of the diagrams, docs/diagrams/diagrams.py
 // --scoped, into src/generated/: a wide and a narrow layout of each, with
 // their classes, keyframes and ids prefixed and their colors taken from
-// the page's. Run before every build and dev (package.json); the copies are
+// the page's. Run before every build (moon.yml) and dev (package.json); the copies are
 // not committed.
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";

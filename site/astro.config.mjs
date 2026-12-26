@@ -1,5 +1,6 @@
-// The site, built by Astro with Starlight and published to GitHub Pages at
-// https://agentplot.github.io/eddy by .github/workflows/pages.yml. The
+// The site, built by Astro with Starlight for the root of
+// https://eddy.boomdrive.dev. timber publishes its archive and deploys it
+// to the Worker that serves it (.config/timber.toml, wrangler.jsonc). The
 // diagrams are drawn by docs/diagrams/diagrams.py into src/generated/
 // before every build and dev (scripts/diagrams.mjs).
 import { defineConfig } from "astro/config";
@@ -7,8 +8,7 @@ import starlight from "@astrojs/starlight";
 import starlightLinksValidator from "starlight-links-validator";
 
 export default defineConfig({
-  site: "https://agentplot.github.io",
-  base: "/eddy",
+  site: "https://eddy.boomdrive.dev",
   integrations: [
     starlight({
       title: "eddy",

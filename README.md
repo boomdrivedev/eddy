@@ -9,11 +9,11 @@ later.
 **Status: designed, not built.** This repository holds the site and the
 scaffold. The code follows eddy's statement.
 
-- **The design book:** https://agentplot.github.io/blueprints/eddy/
-- **The site:** https://agentplot.github.io/eddy
+- **The site:** https://eddy.boomdrive.dev
 - **The design:** `design/capture/design.md` in
-  [agentplot/blueprints](https://github.com/agentplot/blueprints), the
-  section "Meetings: eddy", and `plan.md` beside it (steps E1 and E2).
+  [boomdrivedev/blueprints](https://github.com/boomdrivedev/blueprints),
+  the section "Meetings: eddy", and `plan.md` beside it (steps E1 and
+  E2). eddy's statement is `design/eddy/requirements.md` there.
 
 ## What eddy does
 
@@ -47,7 +47,7 @@ is the umbrella.
 
 ```sh
 devenv shell -- prose                 # the site's prose, checked by Vale
-cd site && bun install && bun run dev # http://localhost:4321/eddy/
+cd site && bun install && bun run dev # http://localhost:4321/
 ```
 
 `site/README.md` says where the pages and diagrams live.
