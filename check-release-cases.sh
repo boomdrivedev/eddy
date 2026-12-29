@@ -231,7 +231,7 @@ swap $timber "" '      - run: bun install'
 breaks $timber "runs a command of its own: - run: bun install"
 
 fresh "a sluice.yml whose action is at v1"
-swap $sluice 'sluice-action@75d2ebbfb17e05ddce3367d74c13dc93c9114bbe' 'sluice-action@v1'
+swap $sluice 'sluice-action@b82aaa5baf80ff032b1fff0ff209e8b90b35089d' 'sluice-action@v1'
 breaks $sluice "uses sluice's action at v1"
 
 fresh "a sluice.yml that names SLUICE_APP_KEY"
