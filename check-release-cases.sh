@@ -203,9 +203,12 @@ swap $gates '"#check-static" = ["hosts"]' '"#check-static" = ["forge"]'
 breaks $gates "[place]'s \"#check-static\" is [\"forge\"]"
 
 for table in '[branches."bolt/*"]' '[branches.main]'; do
-  fresh "$table without site:release"
-  swap $gates ', "site:release"]' ']' "$table"
-  breaks $gates "$table's require leaves out site:release"
+  # Off since 30 December 2026, until GitHub's jobs run the newer Sluice.
+  # Then it comes back with the builds, all together
+  # (the-builds-come-back-on-every-bolt-in-one-sweep).
+  # fresh "$table without site:release"
+  # swap $gates ', "site:release"]' ']' "$table"
+  # breaks $gates "$table's require leaves out site:release"
 
   fresh "$table without forge in its trust"
   swap $gates 'trust = ["sessions", "forge"]' 'trust = ["sessions"]' "$table"
