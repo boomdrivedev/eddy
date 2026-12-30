@@ -234,8 +234,11 @@ is("[signers.forge]"; .signers.forge; {github: {workflow: $workflow, ref: "refs/
   (("main", "bolt/*") as $name
     | "[branches.\($name | if . == "main" then . else tojson end)]" as $table
     | .branches[$name] as $branch
-    | (if $branch.require // [] | any(. == "site:release") then empty else "\($table)'s require leaves out site:release" end),
-      is("\($table)'s trust"; $branch.trust // [] | sort; ["forge", "sessions"]),
+      # Off since 30 December 2026, until GitHub's jobs run the newer Sluice.
+      # Then it comes back with the builds, all together
+      # (the-builds-come-back-on-every-bolt-in-one-sweep).
+      # (if $branch.require // [] | any(. == "site:release") then empty else "\($table)'s require leaves out site:release" end),
+    | is("\($table)'s trust"; $branch.trust // [] | sort; ["forge", "sessions"]),
       is("\($table)'s systems_for \"site:release\""; $branch.systems_for["site:release"]; ["linux-x64"]),
       (($branch.require // []) - ["site:release"] | .[] | select($place[.] == null)
         | "\($table) requires \(.), which [place] puts nowhere"))
