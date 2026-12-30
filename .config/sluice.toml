@@ -39,7 +39,13 @@ setup = "proto"
 # site:release too, so a bolt's version carries the files a version of main
 # does. Only the pool has a runner for linux-x64.
 [branches."bolt/*"]
-require = ["#check-static", "#check-openspec", "site:release"]
+require = [
+  "#check-static",
+  "#check-openspec",
+  # Off since 30 December 2026, until GitHub's jobs run the newer Sluice.
+  # Then they come back here, all together.
+  # "site:release",
+]
 systems = ["macos-arm64"]
 trust = ["sessions", "forge"]
 parallel = 2
@@ -52,7 +58,13 @@ remote = "origin"
 "site:release" = ["linux-x64"]
 
 [branches.main]
-require = ["#check-static", "#check-openspec", "site:release"]
+require = [
+  "#check-static",
+  "#check-openspec",
+  # Off since 30 December 2026, until GitHub's jobs run the newer Sluice.
+  # Then they come back here, all together.
+  # "site:release",
+]
 systems = ["macos-arm64"]
 trust = ["sessions", "forge"]
 parallel = 2
